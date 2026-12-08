@@ -1,18 +1,4 @@
 <!DOCTYPE html>
-<!--
-  ACCESS GATE — HOW TO CHANGE THE ACCESS ID / KEY PHRASE
-  The page checks a SHA-256 hash, so the plain-text key phrase is not stored in this file.
-  The hash is of:  sap-poc|<access id in lower case>|<key phrase exactly as typed>
-  1. Pick a new ID and phrase, e.g. ID "my-id" and phrase "My new phrase!".
-  2. Generate the hash with ONE of these:
-     Node:     node -e "console.log(require('crypto').createHash('sha256').update('sap-poc|my-id|My new phrase!').digest('hex'))"
-     Browser:  open the developer console on any secure page and run
-               crypto.subtle.digest('SHA-256',new TextEncoder().encode('sap-poc|my-id|My new phrase!')).then(b=>console.log([...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')))
-  3. Paste the result into ACCESS_HASH below (search for "ACCESS_HASH").
-  Current ID / phrase: CLOC-POC / Appeals2026!  (change them before sharing widely).
-  NOTE: this is a light screen for a demo, not real security. The page and its hash are public
-  in the browser, so anyone determined can bypass it. Do not put real data behind it.
--->
 <html lang="en">
 <head>
 <meta charset="utf-8">
