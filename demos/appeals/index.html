@@ -1,7 +1,22 @@
 <!DOCTYPE html>
+<!--
+  ACCESS GATE — HOW TO CHANGE THE ACCESS ID / KEY PHRASE
+  The page checks a SHA-256 hash, so the plain-text key phrase is not stored in this file.
+  The hash is of:  sap-poc|<access id in lower case>|<key phrase exactly as typed>
+  1. Pick a new ID and phrase, e.g. ID "my-id" and phrase "My new phrase!".
+  2. Generate the hash with ONE of these:
+     Node:     node -e "console.log(require('crypto').createHash('sha256').update('sap-poc|my-id|My new phrase!').digest('hex'))"
+     Browser:  open the developer console on any secure page and run
+               crypto.subtle.digest('SHA-256',new TextEncoder().encode('sap-poc|my-id|My new phrase!')).then(b=>console.log([...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')))
+  3. Paste the result into ACCESS_HASH below (search for "ACCESS_HASH").
+  Current ID / phrase: CLOC-POC / Appeals2026!  (change them before sharing widely).
+  NOTE: this is a light screen for a demo, not real security. The page and its hash are public
+  in the browser, so anyone determined can bypass it. Do not put real data behind it.
+-->
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Solicitor Appeals POC — Dynamics 365 Prototype (05B)</title>
 <meta name="description" content="Clickable React and Tailwind prototype of a Dynamics 365 / Power Apps model-driven app for a Solicitor Appeals case tracker. Bucket 1 prototype, synthetic data only.">
@@ -591,7 +606,7 @@ function GuideBar({steps,path,setPath,onReset,hide}){
 }
 
 /* ============ App shell ============ */
-function App(){
+function App({onLock}){
  const[db,setDbS]=useState(seedDb);const dbRef=useRef(db);
  const commit=useCallback(fn=>{const n=fn(dbRef.current);dbRef.current=n;setDbS(n)},[]);
  const[userName,setUserName]=useState('Coordinator Mock 01');
@@ -700,6 +715,7 @@ function App(){
     {!guide&&<button className="text-[12px] bg-white/15 hover:bg-white/25 border-0 text-white rounded px-2 py-1 cursor-pointer" onClick={()=>setGuide(true)}>Demo guide</button>}
     <div className="flex items-center gap-1.5 text-[12px]"><span className="hidden sm:inline text-white/80 whitespace-nowrap">Acting As (Linked Mock User)</span>
      <select aria-label="Acting As" className="rounded h-7 text-[12px] text-[#242424] px-1 border-0" value={userName} onChange={e=>setUserName(e.target.value)}>{['Coordinator Mock 01','Counsel Mock 01','Supervising Counsel Mock 01'].map(n=><option key={n}>{n}</option>)}</select></div>
+    <button className="text-[12px] bg-white/15 hover:bg-white/25 border-0 text-white rounded px-2 py-1 cursor-pointer flex items-center gap-1" onClick={onLock} title="Lock the demo and return to the access screen"><Icon n="lock" s={13}/>Lock Demo</button>
     <div className="w-7 h-7 rounded-full bg-[#0f6cbd] flex items-center justify-center text-[11px] font-semibold border border-white/40">{actor.name.split(' ').filter(w=>/^[A-Z]/.test(w)).map(w=>w[0]).join('').slice(0,2)}</div></div></header>
   <div className="px-4 py-1 text-[12px] flex-none border-b border-[#e1dfdd] bg-[#fffbe6] text-[#5c4b00]"><b>{actor.name}</b> · {role} Everything else is open to all roles. <span className="text-[#8a8886]">Bucket 1 prototype · synthetic data only · fixed demo date {fmtD(TODAY)}</span></div>
   {guide&&<GuideBar steps={steps} path={path} setPath={setPath} onReset={resetDemo} hide={()=>setGuide(false)}/>}
@@ -712,7 +728,59 @@ function App(){
   <div className="fixed top-14 right-4 z-[60] flex flex-col gap-2" style={{maxWidth:420}}>{toasts.map(t=><div key={t.id} role="status" className="shadow-lg rounded px-3 py-2 text-[13px] flex gap-2 items-start" style={{background:t.kind==='err'?'#fde7e9':t.kind==='warn'?'#fff4ce':t.kind==='ok'?'#dff6dd':'#fff',border:'1px solid '+(t.kind==='err'?'#e9a3a8':t.kind==='warn'?'#f2c661':t.kind==='ok'?'#9fd89f':'#d1d1d1')}}><span className="flex-1">{t.text}</span><button className="bg-transparent border-0 cursor-pointer text-[#616161]" onClick={()=>setToasts(x=>x.filter(y=>y.id!==t.id))}>✕</button></div>)}</div>
  </div>;
 }
-ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+/* ============ Stakeholder access gate ============ */
+const ACCESS_HASH='24bcea64d3ae1ce37be99462da526a4cb310037432713d95e0d5e95eb4f46a95'; // SHA-256 of "sap-poc|<access id lower case>|<key phrase>"; see note at top of file
+const ACCESS_SALT='sap-poc';
+const AUTH_KEY='sap_demo_unlocked';
+function sha256js(str){
+ const rr=(v,a)=>(v>>>a)|(v<<(32-a));const m=new TextEncoder().encode(str);const l=m.length*8;
+ const w=new Uint32Array((((m.length+9+63)>>6)<<4));for(let i=0;i<m.length;i++)w[i>>2]|=m[i]<<(24-(i%4)*8);
+ w[m.length>>2]|=0x80<<(24-(m.length%4)*8);w[w.length-1]=l>>>0;w[w.length-2]=Math.floor(l/4294967296);
+ const K=[],H=[];let pc=0;for(let c=2;pc<64;c++){let pr=true;for(let d=2;d*d<=c;d++)if(c%d===0){pr=false;break}if(pr){if(pc<8)H[pc]=(Math.pow(c,.5)%1)*4294967296|0;K[pc++]=(Math.pow(c,1/3)%1)*4294967296|0}}
+ for(let j=0;j<w.length;j+=16){const x=new Array(64);let[a,b,c,d,e,f,g,h]=H;
+  for(let i=0;i<64;i++){if(i<16)x[i]=w[j+i];else{const s0=rr(x[i-15],7)^rr(x[i-15],18)^(x[i-15]>>>3),s1=rr(x[i-2],17)^rr(x[i-2],19)^(x[i-2]>>>10);x[i]=(x[i-16]+s0+x[i-7]+s1)|0}
+   const t1=(h+(rr(e,6)^rr(e,11)^rr(e,25))+((e&f)^(~e&g))+K[i]+x[i])|0,t2=((rr(a,2)^rr(a,13)^rr(a,22))+((a&b)^(a&c)^(b&c)))|0;
+   h=g;g=f;f=e;e=(d+t1)|0;d=c;c=b;b=a;a=(t1+t2)|0}
+  H[0]=(H[0]+a)|0;H[1]=(H[1]+b)|0;H[2]=(H[2]+c)|0;H[3]=(H[3]+d)|0;H[4]=(H[4]+e)|0;H[5]=(H[5]+f)|0;H[6]=(H[6]+g)|0;H[7]=(H[7]+h)|0}
+ return H.map(v=>(v>>>0).toString(16).padStart(8,'0')).join('');
+}
+async function sha256hex(str){
+ try{if(window.crypto&&crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(str));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}}catch(e){}
+ return sha256js(str);
+}
+const readAuth=()=>{try{return sessionStorage.getItem(AUTH_KEY)==='1'}catch(e){return false}};
+function AccessGate({onUnlock}){
+ const[id,setId]=useState('');const[pw,setPw]=useState('');const[err,setErr]=useState('');const[busy,setBusy]=useState(false);
+ const submit=async e=>{
+  if(e)e.preventDefault();if(busy)return;
+  if(!id.trim()||!pw){setErr('Enter both the Access ID and the Key Phrase.');return}
+  setBusy(true);setErr('');
+  const h=await sha256hex(`${ACCESS_SALT}|${id.trim().toLowerCase()}|${pw}`);
+  await new Promise(r=>setTimeout(r,350));
+  if(h===ACCESS_HASH){try{sessionStorage.setItem(AUTH_KEY,'1')}catch(x){}onUnlock()}
+  else{setErr('The Access ID or Key Phrase is not correct. Please try again.');setPw('');setBusy(false)}
+ };
+ return <div className="min-h-full flex items-center justify-center p-4" style={{background:'linear-gradient(135deg,#eef4fb 0%,#f5f5f5 60%)'}}>
+  <form onSubmit={submit} className="card w-full" style={{maxWidth:420,boxShadow:'0 8px 28px rgba(0,0,0,.14)',padding:0,overflow:'hidden'}} noValidate>
+   <div style={{background:'var(--hdr)',color:'#fff',padding:'10px 18px',fontSize:13}} className="flex items-center gap-2"><Icon n="waffle" s={16}/><span className="font-semibold">Solicitor Appeals POC</span></div>
+   <div style={{padding:'22px 24px 24px'}}>
+    <div className="w-10 h-10 rounded-lg bg-[#0f6cbd] text-white flex items-center justify-center mb-3"><Icon n="lock" s={20}/></div>
+    <h1 className="m-0 mb-1" style={{fontSize:20,fontWeight:600,lineHeight:1.25}}>Solicitor Appeals Case Management — Stakeholder Preview</h1>
+    <p className="m-0 mb-4" style={{fontSize:13,color:'#616161'}}>Enter the access details you were given to open the preview. This demonstration uses synthetic data only.</p>
+    <label className="lbl req" htmlFor="gate-id">Access ID</label>
+    <input id="gate-id" className={'inp'+(err?' bad':'')} autoFocus autoComplete="username" autoCapitalize="off" spellCheck="false" value={id} onChange={e=>{setId(e.target.value);setErr('')}} style={{height:36}}/>
+    <label className="lbl req" htmlFor="gate-pw" style={{marginTop:12}}>Key Phrase</label>
+    <input id="gate-pw" type="password" className={'inp'+(err?' bad':'')} autoComplete="current-password" value={pw} onChange={e=>{setPw(e.target.value);setErr('')}} style={{height:36}}/>
+    <div role="alert" aria-live="polite" style={{minHeight:22,marginTop:8}}>{err&&<div className="flex gap-2 items-start rounded" style={{background:'#fde7e9',border:'1px solid #e9a3a8',color:'#a4262c',padding:'6px 10px',fontSize:13}}><Icon n="info" s={15} c="flex-none mt-0.5"/><span>{err}</span></div>}</div>
+    <button type="submit" className="btnp w-full" style={{height:36,marginTop:10}} disabled={busy}>{busy?'Checking…':'Unlock preview'}</button>
+   </div></form></div>;
+}
+function Root(){
+ const[ok,setOk]=useState(readAuth);
+ const lock=()=>{try{sessionStorage.removeItem(AUTH_KEY)}catch(e){}setOk(false)};
+ return ok?<App onLock={lock}/>:<AccessGate onUnlock={()=>setOk(true)}/>;
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<Root/>);
 </script>
 </body>
 </html>
