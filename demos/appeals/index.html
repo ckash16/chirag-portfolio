@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Solicitor Appeals POC — Dynamics 365 Prototype (05B)</title>
+<meta name="description" content="Clickable React and Tailwind prototype of a Dynamics 365 / Power Apps model-driven app for a Solicitor Appeals case tracker. Bucket 1 prototype, synthetic data only.">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+<style>
+:root{--brand:#0f6cbd;--hdr:#002050;--bd:#e1dfdd;--mut:#616161;--bg:#f5f5f5}
+html,body,#root{height:100%;margin:0}
+body{font-family:"Segoe UI","Segoe UI Web (West European)",-apple-system,system-ui,Roboto,sans-serif;font-size:14px;color:#242424;background:var(--bg)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+button{font-family:inherit}
+.cmdbtn{display:flex;align-items:center;gap:6px;padding:0 10px;height:40px;font-size:13px;color:#242424;background:none;border:0;cursor:pointer;white-space:nowrap}
+.cmdbtn:hover:not(:disabled){background:#f0f0f0}.cmdbtn:disabled{color:#a19f9d;cursor:default}
+.cmdbtn svg{color:var(--brand)}.cmdbtn:disabled svg{color:#a19f9d}
+.inp{width:100%;min-height:32px;border:1px solid #d1d1d1;border-bottom-color:#616161;border-radius:4px;padding:0 8px;font-size:14px;background:#fff;font-family:inherit;color:#242424}
+.inp:focus{outline:none;border-bottom:2px solid var(--brand)}
+.inp:disabled{background:#f5f5f5;color:#616161;border-color:#e1dfdd}
+textarea.inp{padding:6px 8px}
+.inp.bad{border-color:#a4262c}
+.lbl{font-size:12px;color:#424242;margin-bottom:2px;display:block}
+.req::before{content:"* ";color:#a4262c}
+.err{font-size:12px;color:#a4262c;margin-top:2px}
+.card{background:#fff;border:1px solid var(--bd);border-radius:8px}
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{font-weight:600;font-size:12px;text-align:left;padding:7px 10px;border-bottom:1px solid var(--bd);background:#fafafa;white-space:nowrap;color:#424242}
+.tbl td{padding:7px 10px;border-bottom:1px solid #f0f0f0;font-size:13px;vertical-align:middle}
+.tbl tr.row:hover td{background:#f5f9fd;cursor:pointer}
+.link{color:var(--brand);cursor:pointer;background:none;border:0;padding:0;font-size:inherit}.link:hover{text-decoration:underline}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:1px 8px;border-radius:4px;font-size:12px;font-weight:600;white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.tabbtn{padding:10px 14px;font-size:14px;background:none;border:0;border-bottom:2px solid transparent;color:#424242;cursor:pointer;white-space:nowrap}
+.tabbtn:hover{background:#f5f5f5}.tabbtn.on{border-bottom-color:var(--brand);font-weight:600;color:#242424}
+.navitem{display:flex;align-items:center;gap:10px;height:36px;padding:0 12px;margin:1px 6px;border-radius:4px;font-size:14px;cursor:pointer;color:#242424;background:none;border:0;width:calc(100% - 12px);text-align:left}
+.navitem:hover{background:#ebebeb}.navitem.on{background:#e6eef8;font-weight:600;box-shadow:inset 3px 0 0 var(--brand)}
+.sw{position:relative;width:40px;height:20px;border-radius:10px;background:#fff;border:1px solid #616161;cursor:pointer;padding:0;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:12px;height:12px;border-radius:50%;background:#616161;transition:all .15s}
+.sw[aria-checked=true]{background:var(--brand);border-color:var(--brand)}.sw[aria-checked=true]::after{left:23px;background:#fff}
+.sw:disabled{opacity:.5;cursor:default}
+.btnp{background:var(--brand);color:#fff;border:0;border-radius:4px;height:32px;padding:0 14px;font-weight:600;cursor:pointer}.btnp:hover{background:#0c5da6}
+.btns{background:#fff;color:#242424;border:1px solid #d1d1d1;border-radius:4px;height:32px;padding:0 14px;cursor:pointer}.btns:hover{background:#f5f5f5}
+.btnp:disabled,.btns:disabled{opacity:.5;cursor:default}
+.chipopt{padding:2px 10px;border-radius:12px;border:1px solid #d1d1d1;background:#fff;font-size:12px;cursor:pointer}
+.chipopt.on{background:#deecf9;border-color:var(--brand);color:#0b4f8a;font-weight:600}.chipopt:disabled{opacity:.6;cursor:default}
+@keyframes spin{to{transform:rotate(360deg)}}.spin{animation:spin 1s linear infinite}
+@keyframes slidein{from{transform:translateX(100%)}to{transform:none}}.slide{animation:slidein .18s ease-out}
+.kpi{background:#fff;border:1px solid #d5dbe3;border-radius:10px;padding:12px 14px;text-align:left;cursor:pointer;min-width:200px;flex:1}
+.kpi:hover{border-color:#0b5c75;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.preset{padding:8px 12px;background:none;border:0;border-bottom:2px solid transparent;color:#18212d;cursor:pointer;white-space:nowrap;font-size:13px}
+.preset.on{background:#dcedf3;color:#0b5c75;border-bottom-color:#0b5c75;font-weight:600}
+.sec{font-size:14px;font-weight:600;padding:8px 0;border-bottom:1px solid var(--bd);margin-bottom:12px}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel" data-presets="react">
+const {useState,useRef,useEffect,useCallback,useMemo}=React;
+
+/* ============ constants & helpers ============ */
+const TODAY='2026-12-05';
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const fmtD=d=>{if(!d)return '—';const[y,m,dd]=d.slice(0,10).split('-');return `${MON[+m-1]} ${+dd}, ${y}`};
+const shortD=d=>{const[,m,dd]=d.slice(0,10).split('-');return `${MON[+m-1]} ${+dd}`};
+const fmtT=dt=>{const t=(dt||'').slice(11,16);if(!t||t==='00:00')return 'Time not set';let[h,m]=t.split(':').map(Number);const ap=h>=12?'PM':'AM';h=h%12||12;return `${h}:${String(m).padStart(2,'0')} ${ap}`};
+const fmtDT=dt=>dt?`${fmtD(dt)} ${fmtT(dt)}`:'—';
+const hhmm=()=>new Date().toISOString().slice(11,16);
+const SUP='Supervising Counsel';
+const SORD={Intake:0,Triage:1,Assigned:2,Disposed:3,Closed:4};
+const DS={Intake:'#8A8886',Triage:'#0078D4',Assigned:'#107C10',Disposed:'#CA5010',Closed:'#323130'};
+const WS={Intake:['#566275','#EAEEF2'],Triage:['#80530A','#FBECCB'],Assigned:['#0B5C75','#DCEDF3'],Disposed:['#5A3FA0','#E9E3F7'],Closed:['#F3F5F7','#18212D']};
+const CXC={High:['#A42A2A','#F9E0E0'],Medium:['#80530A','#FBECCB'],Low:['#1D6B45','#DFF1E7']};
+const OPT={
+ party:['Appellant','Respondent'],ctype:['Internal','External'],mtype:['Extension of Time','Bail Pending Appeal','Other'],
+ mstat:['Brought','Heard','Granted','Dismissed','Withdrawn'],ftype:['Notice of Appeal','Notice of Motion','Factum','Appeal Book','Transcript','Other'],
+ htype:['Main Appeal','Motion'],hstat:['Listed','Held','Adjourned','Vacated'],
+ disp:['Allowed','Allowed in part','Dismissed','New trial ordered','Sentence varied','Abandoned','Quashed','Other'],
+ cx:['Low','Medium','High'],pre:['Crown appeal','IAC','Fresh evidence','Complex','Other'],
+ subs:['Acquittal','Acquittal & Sentence','Conviction','Conviction & Sentence','Sentence','Summary Conviction Appeal','Stay','Extraordinary Remedy','MDD','Provincial Offence','Other'],
+ amI:['Charter / constitutional issue','IAC','Fresh evidence']};
+
+/* ============ seed data (05 §9.2) ============ */
+function seedDb(){
+ const users=['Coordinator Mock 01|Coordinator','Coordinator Mock 02|Coordinator','Counsel Mock 01|Counsel','Counsel Mock 02|Counsel','Counsel Mock 03|Counsel','Counsel Mock 04|Counsel','Supervising Counsel Mock 01|Supervising Counsel','Supervising Counsel Mock 02|Supervising Counsel']
+  .map(s=>{const[name,role]=s.split('|');const w=name.split(' ');return{name,role,email:`${w[0].toLowerCase()}${w[w.length-1]}@example.test`,active:true}});
+ const A=o=>({subs:[],vwap:false,pub:false,fr:false,cx:'',pre:false,preReason:'',grounds:'',trial:'',s684:'',amDate:'',amIssues:[],gate:'',isCorr:false,corrOn:'',corrBy:'',corrReason:'',c:'',min:'',...o});
+ const appeals=[
+  A({key:'APL-2026-0001',c:'C-MOCK-0101',min:'MIN-MOCK-00042',status:'Assigned',subs:['Conviction & Sentence'],vwap:true,pub:true,cx:'High',grounds:'Mock grounds: alleged error in the assessment of identification evidence; verdict said to be unreasonable; sentence said to be demonstrably unfit. Synthetic text only.',trial:'Convicted on two counts; 30 months custodial sentence (mock).',s684:'Section 684 order made; judge assigned a lawyer to assist the appellant (mock note).',amDate:'2026-09-30',amIssues:['Charter / constitutional issue']}),
+  A({key:'APL-2026-0002',c:'C-MOCK-0102',min:'MIN-MOCK-00057',status:'Assigned',subs:['Acquittal'],fr:true,cx:'Medium',pre:true,preReason:'Crown appeal',grounds:'Mock grounds: alleged error of law in the treatment of reasonable doubt. Synthetic text only.',trial:'Acquitted on all counts (mock).'}),
+  A({key:'APL-2026-0003',c:'C-MOCK-0103',min:'MIN-MOCK-00063',status:'Triage',subs:['Sentence'],pub:true,grounds:'Mock grounds: sentence said to be demonstrably unfit. Synthetic text only.',trial:'Convicted; 18 months custodial sentence (mock).'}),
+  A({key:'APL-2026-0004',c:'',min:'MIN-MOCK-00071',status:'Intake',subs:['Conviction'],pre:true,preReason:'IAC',grounds:'Mock grounds: ineffective assistance of trial counsel alleged. Synthetic text only.',trial:'Convicted (mock).',gate:'Missing for Triage: Charge marked Under Appeal (at least 1); Associated File with Trial C# and Party Role (at least 1);'}),
+  A({key:'APL-2026-0005',c:'C-MOCK-0105',min:'MIN-MOCK-00048',status:'Disposed',subs:['Conviction & Sentence'],vwap:true,cx:'Medium',grounds:'Mock grounds: alleged misapprehension of evidence; sentence said to be harsh. Synthetic text only.',trial:'Convicted; 24 months custodial sentence (mock).'}),
+  A({key:'APL-2026-0006',c:'C-MOCK-0106',min:'MIN-MOCK-00052',status:'Disposed',subs:['Conviction'],fr:true,cx:'Low',grounds:'Mock grounds: alleged error in the admission of a statement. Synthetic text only.',trial:'Convicted (mock).'}),
+  A({key:'APL-2025-0109',c:'C-MOCK-0097',min:'MIN-MOCK-00031',status:'Closed',subs:['Conviction'],cx:'Medium',grounds:'Mock grounds: alleged error in jury instructions. Synthetic text only.',trial:'Convicted by jury (mock).'}),
+  A({key:'APL-2025-0104',c:'C-MOCK-0095',min:'MIN-MOCK-00029',status:'Closed',subs:['Summary Conviction Appeal'],vwap:true,cx:'Low',grounds:'Mock grounds: summary conviction appeal on the verdict. Synthetic text only.',trial:'Convicted summarily (mock).',isCorr:true,corrOn:'2026-11-03 14:12',corrBy:'Supervising Counsel Mock 02',corrReason:'Ministry No. was keyed in error; corrected (mock).'})
+ ];
+ const K=['APL-2026-0001','APL-2026-0002','APL-2026-0003','APL-2026-0004','APL-2026-0005','APL-2026-0006','APL-2025-0109','APL-2025-0104'];
+ const ak=n=>K[n-1];
+ let n=0;const pad=(p,i)=>`${p}-${String(i).padStart(5,'0')}`;
+ const charges=[[1,'Mock Offence 1',1],[1,'Mock Offence 2',1],[1,'Mock Offence 3',0],[2,'Mock Offence 1',1],[2,'Mock Offence 2',1],[3,'Mock Offence 1',1],[4,'Mock Offence 1',0],[5,'Mock Offence 1',1],[5,'Mock Offence 2',0],[6,'Mock Offence 1',1],[7,'Mock Offence 1',1],[8,'Mock Offence 1',1]].map((r,i)=>({id:pad('CHG',i+1),ak:ak(r[0]),desc:r[1],under:!!r[2],order:i+1}));
+ const files=[[1,'T-MOCK-2210','Appellant','Sample Person A'],[1,'T-MOCK-2210','Respondent','HMK (Mock)'],[2,'T-MOCK-3302','Appellant','HMK (Mock)'],[2,'T-MOCK-3302','Respondent','Sample Person B'],[3,'T-MOCK-4107','Appellant','Sample Person C'],[3,'T-MOCK-4107','Respondent','HMK (Mock)'],[5,'T-MOCK-5521','Appellant','Sample Person D'],[6,'T-MOCK-6630','Appellant','Sample Person E'],[7,'T-MOCK-1188','Appellant','Sample Person F'],[8,'T-MOCK-0976','Appellant','Sample Person G']].map((r,i)=>({id:pad('AF',i+1),ak:ak(r[0]),tc:r[1],role:r[2],name:r[3]}));
+ const S1='Supervising Counsel Mock 01',S2='Supervising Counsel Mock 02';
+ const asgs=[
+  [1,'Internal','Counsel Mock 01','','','','',S1,'2026-07-14','',''],
+  [2,'Internal','Counsel Mock 02','','','','',S2,'2026-08-03','2026-10-20','Conflict identified; reassigned (mock).'],
+  [2,'External','','External Counsel Mock 01','Mock LLP','external01@example.test','',S2,'2026-10-21','',''],
+  [5,'Internal','Counsel Mock 03','','','','',S1,'2026-06-22','',''],
+  [6,'Internal','Counsel Mock 04','','','','',S2,'2026-07-01','',''],
+  [7,'Internal','Counsel Mock 02','','','','',S1,'2025-11-10','',''],
+  [8,'Internal','Counsel Mock 01','','','','',S1,'2025-09-02','','']
+ ].map((r,i)=>({id:pad('ASG',i+1),ak:ak(r[0]),type:r[1],internal:r[2],extName:r[3],extFirm:r[4],extContact:r[5],by:r[7],date:r[8],end:r[9],endReason:r[10]}));
+ const mots=[
+  [1,'Extension of Time','Appellant','2026-07-20','Granted','2026-08-27','','30 days from Jul 10, 2026','Appellant counsel retained after the filing deadline (mock).',''],
+  [1,'Bail Pending Appeal','Appellant','2026-09-15','Granted','2026-10-14','','','','Release on recognizance with one surety, house arrest with exceptions, weekly reporting (mock terms).'],
+  [1,'Other','Respondent','2026-11-24','Brought','','Motion for directions on sealing of exhibits (mock).','','',''],
+  [2,'Other','Appellant','2026-11-30','Brought','','Motion to extend the factum page limit (mock).','','',''],
+  [3,'Extension of Time','Appellant','2026-12-02','Brought','','','14 days','Delay in obtaining the sentencing transcript (mock).',''],
+  [5,'Other','Appellant','2026-10-20','Heard','','Motion to stay the costs order pending appeal (mock).','','',''],
+  [6,'Extension of Time','Appellant','2026-08-12','Granted','2026-08-26','','21 days','Late retainer of appeal counsel (mock).','']
+ ].map((r,i)=>({id:pad('MOT',i+1),ak:ak(r[0]),type:r[1],party:r[2],brought:r[3],status:r[4],decision:r[5],desc:r[6],period:r[7],reason:r[8],bail:r[9],warning:''}));
+ const F=(a,t,b,d)=>[a,t,b,d];
+ const fils=[F(1,'Notice of Appeal','Appellant','2026-06-30'),F(1,'Factum','Appellant','2026-11-02'),F(1,'Appeal Book','Appellant','2026-11-02'),F(1,'Factum','Respondent','2026-12-01'),F(2,'Notice of Appeal','Appellant','2026-08-01'),F(2,'Factum','Appellant','2026-11-20'),F(3,'Notice of Appeal','Appellant','2026-12-01'),F(5,'Notice of Appeal','Appellant','2026-06-18'),F(5,'Factum','Appellant','2026-09-30'),F(6,'Notice of Appeal','Appellant','2026-07-02'),F(6,'Factum','Appellant','2026-10-05'),F(7,'Notice of Appeal','Appellant','2025-11-05'),F(7,'Factum','Appellant','2026-05-12'),F(8,'Notice of Appeal','Appellant','2025-08-28')].map((r,i)=>({id:pad('FIL',i+1),ak:ak(r[0]),type:r[1],by:r[2],date:r[3]}));
+ const hrgs=[
+  [1,'Motion','MOT-00001','2026-08-27T10:00','Mock Courtroom 2','Panel Mock A','Held',''],
+  [1,'Motion','MOT-00002','2026-10-14T09:30','Mock Courtroom 2','','Held',''],
+  [1,'Motion','MOT-00003','2026-12-15T14:00','Mock Courtroom 4','','Listed',''],
+  [1,'Main Appeal','','2027-02-09T10:00','Mock Courtroom 4','Panel Mock B','Listed',''],
+  [2,'Main Appeal','','2026-11-12T10:00','Mock Courtroom 3','Panel Mock C','Adjourned',''],
+  [2,'Main Appeal','','2027-01-27T10:00','Mock Courtroom 3','Panel Mock C','Listed','HRG-00005'],
+  [2,'Motion','MOT-00004','2026-12-10T09:30','Mock Courtroom 1','','Listed',''],
+  [5,'Motion','MOT-00006','2026-11-05T10:00','Mock Courtroom 2','','Held',''],
+  [5,'Main Appeal','','2026-12-18T10:00','Mock Courtroom 4','Panel Mock D','Listed',''],
+  [6,'Main Appeal','','2026-11-12T10:00','Mock Courtroom 1','Panel Mock E','Held',''],
+  [7,'Main Appeal','','2026-09-24T10:00','Mock Courtroom 3','Panel Mock F','Held','']
+ ].map((r,i)=>({id:pad('HRG',i+1),ak:ak(r[0]),type:r[1],motion:r[2],dt:r[3],loc:r[4],panel:r[5],status:r[6],from:r[7]}));
+ const D=(id,a,disp,dec,notes,o)=>({id,ak:ak(a),disp,decision:dec,notes,tco:'',varied:'',aband:'',closingNotes:'',closedDate:'',closedBy:'',...o});
+ const dsps=[
+  D('DSP-00001',5,'Sentence varied','2026-11-26','Conviction upheld; sentence reduced (mock).'),
+  D('DSP-00002',6,'Dismissed','2026-11-20','Appeal dismissed (mock).'),
+  D('DSP-00003',7,'New trial ordered','2026-10-09','Appeal allowed; new trial ordered (mock).',{tco:'New trial ordered; file returned to the trial Crown office for scheduling (mock).',closedDate:'2026-10-30',closedBy:S1}),
+  D('DSP-00004',8,'Abandoned','2026-09-18','',{aband:'2026-09-18',closingNotes:'Appellant filed notice of abandonment (mock).',closedDate:'2026-09-25',closedBy:S1})
+ ];
+ return{users,appeals,charges,files,asgs,mots,fils,hrgs,dsps,seq:{CHG:13,AF:11,ASG:8,MOT:8,FIL:15,HRG:12,DSP:5,APL:1000}};
+}
+
+/* ============ derived values & pure "flows" ============ */
+const acOf=(db,k)=>{const r=db.asgs.find(x=>x.ak===k&&!x.end);return r?(r.type==='Internal'?r.internal:r.extName+(r.extFirm?` (${r.extFirm})`:'')):''};
+const flagText=a=>[a.vwap&&'VWAP',a.pub&&'PUB BAN',a.fr&&'FRENCH',a.isCorr&&'CORRECTED POST-CLOSURE'].filter(Boolean).join('   ')||'—';
+const setA=(db,k,p)=>({...db,appeals:db.appeals.map(a=>a.key===k?{...a,...p}:a)});
+const patch=(db,l,id,p)=>({...db,[l]:db[l].map(r=>r.id===id?{...r,...p}:r)});
+let NOTES=[];
+const gate=(db,k,fl,t)=>{NOTES.push(t);return setA(db,k,{gate:`[${fl} ${TODAY} ${hhmm()} UTC] ${t}`})};
+function evalAppeal(db,a){
+ const k=a.key;
+ const missing=(a.subs.length?'':'Appeal Sub-Type (at least 1); ')+(db.charges.some(c=>c.ak===k&&c.under)?'':'Charge marked Under Appeal (at least 1); ')+(db.files.some(f=>f.ak===k&&f.tc&&f.role)?'':'Associated File with Trial C# and Party Role (at least 1); ');
+ const active=db.asgs.some(x=>x.ak===k&&!x.end);
+ let status=a.status,g=a.gate;
+ if(status==='Intake'){
+  if(missing)g='Missing for Triage: '+missing.trim();
+  else if(!active){status='Triage';g=''}
+  else if(a.pre&&a.cx){status='Assigned';g=''}
+  else g='An active assignment exists but the appeal is not pre-assigned or has no Complexity.';
+ }else if(status==='Triage'){if(active)status='Assigned';g=''}
+ else if(status==='Assigned')g='';
+ return{status,gate:g};
+}
+const cf1=(db,k)=>({...db,appeals:db.appeals.map(a=>(a.key!==k||a.status==='Disposed'||a.status==='Closed')?a:{...a,...evalAppeal(db,a)})});
+function cf2(db,k,actor,src){
+ const a=db.appeals.find(x=>x.key===k);
+ if(actor.role!==SUP)return gate(db,k,'CF2',`Edit on a Closed file by a non-Supervising identity (${actor.name}) in ${src}. NOT flagged as a correction. Revert the change manually (FR-29 AC9).`);
+ const warn=a.corrReason?'':`[CF2 ${TODAY} ${hhmm()} UTC] Correction recorded WITHOUT a reason. Open the Appeal Correction form and enter the Post-Closure Correction Reason (FR-29 AC5).`;
+ return setA(db,k,{isCorr:true,corrOn:`${TODAY} ${hhmm()}`,corrBy:actor.name,gate:warn});
+}
+const LIST={charge:'charges',file:'files',asg:'asgs',mot:'mots',fil:'fils',hrg:'hrgs'};
+const FN={charge:['F2','Charge'],file:['F3','Associated File'],asg:['F4','Assignment'],mot:['F5','Motion'],fil:['F6','Filing'],hrg:['F7','Hearing']};
+const revert=(db,t,id,k,txt)=>gate({...db,[LIST[t]]:db[LIST[t]].filter(r=>r.id!==id)},k,FN[t][0],txt);
+function postSave(db,t,id,isNew,actor){
+ const l=LIST[t],row=db[l].find(r=>r.id===id);if(!row)return db;
+ const k=row.ak,a=db.appeals.find(x=>x.key===k),label=FN[t][1];
+ if(t==='charge'||t==='file')return a.status==='Closed'?cf2(db,k,actor,label):cf1(db,k);
+ if(t==='asg'){
+  if(!row.date)db=patch(db,l,id,{date:TODAY});
+  if(!row.by)db=patch(db,l,id,{by:actor.name});
+  if(a.status==='Intake'&&!a.pre)return revert(db,t,id,k,'Assignment rejected: the appeal is in Intake and is not pre-assigned. Complete the header first (FR-13 AC2).');
+  if(isNew&&!a.cx)return revert(db,t,id,k,'Assignment rejected: set Complexity before the first assignment (FR-12 AC2).');
+  const act=db.asgs.filter(x=>x.ak===k&&!x.end);
+  if(act.length>1&&!row.end&&act[0].id!==id)return revert(db,t,id,k,'Assignment rejected: an active assignment already exists. Set End Date and End Reason on the current assignment first, then add the new one (FR-17).');
+  if(a.status==='Closed')db=cf2(db,k,actor,label);
+  return cf1(db,k);
+ }
+ if(a.status==='Intake'||(a.status==='Closed'&&isNew))return revert(db,t,id,k,`${label} rejected: records are allowed from Triage to Disposed only (FR-20 AC2).`);
+ if(a.status==='Closed')return cf2(db,k,actor,label);
+ if(t==='mot'){
+  const crown=a.preReason==='Crown appeal'||a.subs.some(s=>s.includes('Acquittal'));
+  db=patch(db,l,id,{warning:row.type==='Bail Pending Appeal'&&crown?'EQ-15a: Bail Pending Appeal on a Crown-appellant appeal. Allowed only where the offender is the appellant - please confirm.':''});
+ }
+ if(t==='hrg'){
+  if(row.status==='Adjourned'&&!db.hrgs.some(h=>h.from===row.id))db=gate(db,k,'F7',`Hearing ${row.id} adjourned: add the replacement hearing with Adjourned From = this hearing (FR-24 AC4).`);
+  const m=db.mots.find(x=>x.id===row.motion);
+  if(row.status==='Held'&&row.type==='Motion'&&m&&(m.status==='Brought'||m.status==='Heard'))db=gate(db,k,'F7',`Hearing held: record the outcome of motion ${m.id} (Granted / Dismissed / Withdrawn).`);
+ }
+ return db;
+}
+function validateAppeal(db,a,d,form){
+ const e={};
+ if(d.pre&&!d.preReason)e.preReason='Pre-Assignment Reason is required when Pre-Assigned is Yes.';
+ if(d.amIssues.length&&!d.amDate)e.amDate='Amicus Appointment Date is required when an Amicus Issue is selected.';
+ if(d.amDate&&!d.amIssues.length)e.amIssues='Select at least one Amicus Issue.';
+ if(form==='correction'&&a&&a.status==='Closed'&&!d.corrReason.trim())e.corrReason='Post-Closure Correction Reason is required to save a correction (FR-29 AC5).';
+ ['c','min'].forEach(f=>{if(d[f]){const m=db.appeals.find(x=>x[f]===d[f]&&x.key!==a?.key);if(m)e[f]=`Duplicate: ${d[f]} already exists on ${m.key} (FR-03 AC3).`}});
+ return e;
+}
+const REQ='This field is required.';
+function validateChild(t,d){
+ const e={};const need=(...ks)=>ks.forEach(k=>{if(!d[k])e[k]=REQ});
+ if(t==='charge')need('desc');
+ if(t==='file')need('tc','role');
+ if(t==='fil')need('type','by','date');
+ if(t==='asg'){need('type');
+  if(d.type==='Internal'&&!d.internal)e.internal='Select an internal counsel from the Mock User list.';
+  if(d.type==='External'&&!d.extName)e.extName='External Counsel Name is required.';
+  if(d.end&&!d.endReason)e.endReason='End Reason is required when an End Date is entered.';
+  if(d.end&&d.end<(d.date||TODAY))e.end='End Date cannot be earlier than the Assignment Date.';}
+ if(t==='mot'){need('type','party','brought');
+  if(d.type==='Extension of Time'){if(!d.period)e.period='Extension Period Sought is required for an Extension of Time motion.';if(!d.reason)e.reason='Extension Reason is required for an Extension of Time motion.'}
+  if(d.type==='Other'&&!d.desc)e.desc='Describe the motion when the type is Other.';
+  if((d.status==='Granted'||d.status==='Dismissed')&&!d.decision)e.decision='Decision Date is required when a motion is Granted or Dismissed.';
+  if(d.type==='Bail Pending Appeal'&&d.status==='Granted'&&!d.bail)e.bail='Release Terms Summary is required when bail is Granted.';}
+ if(t==='hrg'){need('type','loc');if(!d.dt)e.dt=REQ;
+  if(d.type==='Motion'&&!d.motion)e.motion='A Motion hearing must be linked to a motion on this appeal.';
+  if(d.type==='Main Appeal'&&d.motion)e.motion='A Main Appeal hearing cannot be linked to a motion.';}
+ return e;
+}
+function validateDsp(d){
+ const e={};if(!d.disp)e.disp=REQ;if(!d.decision)e.decision=REQ;
+ if(d.closedBy){
+  if(d.disp==='New trial ordered'&&!d.tco)e.tco='Note to Trial Crown Office is required to close a New trial ordered appeal.';
+  if(d.disp==='Sentence varied'&&!d.varied)e.varied='Varied Sentence Summary is required to close a Sentence varied appeal.';
+  if(d.disp==='Abandoned'&&!d.aband)e.aband='Abandonment Date is required to close an Abandoned appeal.';}
+ return e;
+}
+function f8(db,id,actor){
+ const d=db.dsps.find(x=>x.id===id),k=d.ak,a=db.appeals.find(x=>x.key===k);
+ const fail=t=>gate(patch(db,'dsps',id,{closedBy:'',closedDate:''}),k,'F8',t);
+ const toDisposed=()=>setA(db,k,{status:'Disposed',gate:''});
+ if(a.status==='Intake')return gate({...db,dsps:db.dsps.filter(x=>x.id!==id)},k,'F8','Disposition rejected: not allowed in Intake (FR-26).');
+ if(a.status==='Triage'){
+  if(d.disp==='Abandoned'||d.disp==='Quashed')return toDisposed();
+  return gate({...db,dsps:db.dsps.filter(x=>x.id!==id)},k,'F8','Disposition rejected: from Triage only Abandoned or Quashed are allowed (FR-26 AC4).');
+ }
+ if(a.status==='Assigned')return toDisposed();
+ if(a.status==='Closed')return cf2(db,k,actor,'Disposition & Closing');
+ if(!d.closedBy)return db;
+ if(actor.role!==SUP)return fail(`Closure blocked: only a Supervising Counsel identity can confirm closure. Acting identity: ${actor.name} (FR-29 AC1).`);
+ if(actor.name!==d.closedBy)return fail('Closed By must be you, the confirming Supervising Counsel.');
+ let b='';
+ if(!a.c)b+='Court of Appeal C# is required to close (FR-07 AC2). ';
+ const om=db.mots.filter(m=>m.ak===k&&(m.status==='Brought'||m.status==='Heard'));if(om.length)b+=`Open motions: ${om.map(m=>m.id).join(', ')}. `;
+ const lh=db.hrgs.filter(h=>h.ak===k&&h.status==='Listed');if(lh.length)b+=`Listed hearings: ${lh.map(h=>h.id).join(', ')} - mark Held or Vacated. `;
+ if(b)return fail('Closure blocked: '+b.trim());
+ return setA(patch(db,'dsps',id,{closedDate:d.closedDate||TODAY}),k,{status:'Closed',gate:''});
+}
+
+/* ============ UI atoms ============ */
+const IC={plus:'M8 3v10M3 8h10',save:'M3 2h8l2 2v9H3zM5 2v4h5V2M5 13V9h6v4',refresh:'M13 8a5 5 0 1 1-1.5-3.5M13 2v3h-3',back:'M10 3L5 8l5 5',menu:'M2 4h12M2 8h12M2 12h12',chev:'M4 6l4 4 4-4',chevR:'M6 4l4 4-4 4',search:'M7 12A5 5 0 1 0 7 2a5 5 0 0 0 0 10zM11 11l3 3',x:'M3 3l10 10M13 3L3 13',check:'M3 8l3 3 7-7',
+ grid:'M2 2h5v5H2zM9 2h5v5H9zM2 9h5v5H2zM9 9h5v5H9z',folder:'M2 4h4l1 2h7v7H2z',cal:'M3 4h10v9H3zM3 7h10M6 2v3M10 2v3',chat:'M3 3h10v8H8l-3 3v-3H3z',ok:'M8 14A6 6 0 1 0 8 2a6 6 0 0 0 0 12zM5.5 8l2 2 3-4',user:'M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 14c0-3 3-4 6-4s6 1 6 4',lock:'M4 7h8v6H4zM5.5 7V5a2.5 2.5 0 0 1 5 0v2',info:'M8 14A6 6 0 1 0 8 2a6 6 0 0 0 0 12zM8 7v4M8 5v.1',play:'M5 3l8 5-8 5z',waffle:'M3 3h2v2H3zM7 3h2v2H7zM11 3h2v2h-2zM3 7h2v2H3zM7 7h2v2H7zM11 7h2v2h-2zM3 11h2v2H3zM7 11h2v2H7zM11 11h2v2h-2z'};
+const Icon=({n,s=16,c})=><svg width={s} height={s} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" className={c}><path d={IC[n]}/></svg>;
+const StatusDot=({s})=><span className="inline-flex items-center gap-1.5"><span className="dot" style={{background:DS[s]}}/>{s}</span>;
+const StatusPill=({s})=><span className="pill" style={{color:WS[s][0],background:WS[s][1]}}><span className="dot" style={{background:WS[s][0],width:6,height:6}}/>{s}</span>;
+const CxBadge=({v})=>v?<span className="pill" style={{color:CXC[v][0],background:CXC[v][1]}}>{v}</span>:<span className="pill" style={{color:'#566275',border:'1px dashed #566275',fontWeight:500}}>Not rated</span>;
+function FlagPills({a}){return <span className="inline-flex flex-wrap gap-1">
+ {a.vwap&&<span className="pill" style={{color:'#7A2E8A',background:'#F1E2F4'}}>VWAP</span>}
+ {a.pub&&<span className="pill" style={{color:'#97460A',background:'#FBE5D1'}}>Pub Ban</span>}
+ {a.fr&&<span className="pill" style={{color:'#1B5AA6',background:'#DBE8F8'}}>French</span>}
+ {a.isCorr&&<span className="pill" title={`Corrected ${a.corrOn} by ${a.corrBy}. Reason: ${a.corrReason}`} style={{color:'#566275',border:'1px dashed #566275',background:'#fff'}}>Corrected Post-Closure</span>}
+ {!a.vwap&&!a.pub&&!a.fr&&!a.isCorr&&<span className="text-[#8a8886]">—</span>}</span>}
+const Toggle=({v,set,dis,yn=['No','Yes']})=><div className="flex items-center gap-2 h-8"><button type="button" role="switch" aria-checked={!!v} disabled={dis} className="sw" onClick={()=>set(!v)}/><span className="text-[13px]">{v?yn[1]:yn[0]}</span></div>;
+const Chips=({opts,val,set,dis})=><div className="flex flex-wrap gap-1.5 py-1">{opts.map(o=><button type="button" key={o} disabled={dis} className={'chipopt'+(val.includes(o)?' on':'')} onClick={()=>set(val.includes(o)?val.filter(x=>x!==o):[...val,o])}>{o}</button>)}</div>;
+
+function Field({d,val,set,err,ro,opts}){
+ const bad=err?' bad':'';
+ let inp;
+ switch(d.t){
+  case 'text':inp=<input className={'inp'+bad} value={val||''} disabled={ro} onChange={e=>set(e.target.value)}/>;break;
+  case 'num':inp=<input type="number" className="inp" value={val||''} disabled={ro} onChange={e=>set(e.target.value)}/>;break;
+  case 'area':inp=<textarea rows={d.rows||3} className={'inp'+bad} value={val||''} disabled={ro} onChange={e=>set(e.target.value)}/>;break;
+  case 'date':inp=<input type="date" className={'inp'+bad} value={val||''} disabled={ro} onChange={e=>set(e.target.value)}/>;break;
+  case 'dt':{const[dp,tp]=(val||'').split('T');inp=<div className="flex gap-2"><input type="date" className={'inp'+bad} value={dp||''} disabled={ro} onChange={e=>set(e.target.value?`${e.target.value}T${tp||'00:00'}`:'')}/><input type="time" className="inp" style={{maxWidth:130}} value={tp&&tp!=='00:00'?tp:''} disabled={ro||!dp} onChange={e=>set(`${dp}T${e.target.value||'00:00'}`)}/></div>;break}
+  case 'choice':case 'lookup':inp=<select className={'inp'+bad} value={val||''} disabled={ro} onChange={e=>set(e.target.value)}><option value="">---</option>{(opts||[]).map(o=><option key={o}>{o}</option>)}</select>;break;
+  case 'bool':inp=<Toggle v={val} set={set} dis={ro} yn={d.yn}/>;break;
+  case 'multi':inp=<Chips opts={d.o} val={val||[]} set={set} dis={ro}/>;break;
+ }
+ return <div className={d.full?'sm:col-span-2':''}><label className={'lbl'+(d.req?' req':'')}>{d.l}{ro&&<Icon n="lock" s={11} c="inline ml-1 text-[#8a8886]"/>}</label>{inp}{d.t==='dt'&&<div className="text-[11px] text-[#616161] mt-0.5">Leave time blank for “Time not set” (12:00 AM).</div>}{err&&<div className="err">{err}</div>}</div>;
+}
+
+/* ============ Quick Create (slide-over) ============ */
+const FIELDS={
+ charge:[{k:'desc',l:'Charge Description',t:'text',req:1,full:1},{k:'under',l:'Is Under Appeal',t:'bool',yn:['Not under appeal','Under appeal']},{k:'order',l:'Display Order',t:'num'}],
+ file:[{k:'tc',l:'Trial C#',t:'text',req:1},{k:'role',l:'Party Role',t:'choice',req:1,o:'party'},{k:'name',l:'Party Name',t:'text'}],
+ asg:[{k:'type',l:'Counsel Type',t:'choice',req:1,o:'ctype'},{k:'internal',l:'Internal Counsel',t:'lookup',o:'counsel',show:d=>d.type==='Internal'},
+  {k:'extName',l:'External Counsel Name',t:'text',show:d=>d.type==='External'},{k:'extFirm',l:'External Counsel Firm',t:'text',show:d=>d.type==='External'},{k:'extContact',l:'External Counsel Contact',t:'text',show:d=>d.type==='External'},
+  {k:'by',l:'Assigned By',t:'lookup',o:'users'},{k:'date',l:'Assignment Date',t:'date'},
+  {k:'end',l:'End Date',t:'date',edit:1},{k:'endReason',l:'End Reason',t:'area',edit:1,full:1}],
+ mot:[{k:'type',l:'Motion Type',t:'choice',req:1,o:'mtype'},{k:'party',l:'Moving Party',t:'choice',req:1,o:'party'},{k:'brought',l:'Date Brought',t:'date',req:1},
+  {k:'status',l:'Motion Status',t:'choice',o:'mstat',edit:1},{k:'decision',l:'Decision Date',t:'date',edit:1},
+  {k:'period',l:'Extension Period Sought',t:'text',show:d=>d.type==='Extension of Time'},{k:'reason',l:'Extension Reason',t:'area',full:1,show:d=>d.type==='Extension of Time'},
+  {k:'desc',l:'Motion Description',t:'area',full:1,show:d=>d.type==='Other'},{k:'bail',l:'Bail Release Terms Summary',t:'area',full:1,show:d=>d.type==='Bail Pending Appeal'}],
+ fil:[{k:'type',l:'Filing Type',t:'choice',req:1,o:'ftype'},{k:'by',l:'Filed By',t:'choice',req:1,o:'party'},{k:'date',l:'Date Filed',t:'date',req:1}],
+ hrg:[{k:'type',l:'Hearing Type',t:'choice',req:1,o:'htype'},{k:'motion',l:'Motion',t:'lookup',o:'motions',show:d=>d.type==='Motion',req:1},{k:'dt',l:'Hearing Date and Time',t:'dt',req:1,full:1},
+  {k:'loc',l:'Location',t:'text',req:1},{k:'panel',l:'Panel',t:'text'},{k:'status',l:'Hearing Status',t:'choice',o:'hstat',edit:1},{k:'from',l:'Adjourned From',t:'lookup',o:'adj'}]
+};
+const TITLE={charge:'Charge',file:'Associated File',asg:'Assignment',mot:'Motion',fil:'Filing',hrg:'Hearing'};
+const BLANK={charge:{desc:'',under:false,order:''},file:{tc:'',role:'',name:''},asg:{type:'',internal:'',extName:'',extFirm:'',extContact:'',by:'',date:'',end:'',endReason:''},mot:{type:'',party:'',brought:'',status:'Brought',decision:'',desc:'',period:'',reason:'',bail:''},fil:{type:'',by:'',date:''},hrg:{type:'',motion:'',dt:'',loc:'',panel:'',status:'Listed',from:''}};
+function QuickCreate({pane,db,onClose,onSave}){
+ const{t,ak,id}=pane;const edit=!!id;
+ const existing=edit?db[LIST[t]].find(r=>r.id===id):null;
+ const[d,setD]=useState(existing?{...existing}:{...BLANK[t]});const[err,setErr]=useState({});
+ const optsFor=f=>{const o=f.o;if(!o)return[];
+  if(o==='counsel')return db.users.filter(u=>u.role==='Counsel'&&u.active).map(u=>u.name);
+  if(o==='users')return db.users.filter(u=>u.active).map(u=>u.name);
+  if(o==='motions')return db.mots.filter(m=>m.ak===ak).map(m=>m.id);
+  if(o==='adj')return db.hrgs.filter(h=>h.ak===ak&&h.status==='Adjourned').map(h=>h.id);
+  return OPT[o]};
+ const set=(k,v)=>setD(p=>{const n={...p,[k]:v};
+  if(t==='asg'&&k==='type'){if(v==='Internal'){n.extName='';n.extFirm='';n.extContact=''}else n.internal=''}
+  if(t==='hrg'&&k==='type'&&v==='Main Appeal')n.motion='';
+  if(t==='mot'&&k==='type'){if(v!=='Extension of Time'){n.period='';n.reason=''}if(v!=='Bail Pending Appeal')n.bail=''}
+  return n});
+ const go=()=>{const e=validateChild(t,d);setErr(e);if(Object.keys(e).length)return;onSave(t,ak,d,id)};
+ return <div className="fixed inset-0 z-50 flex justify-end" style={{background:'rgba(0,0,0,.35)'}} onMouseDown={e=>{if(e.target===e.currentTarget)onClose()}}>
+  <div className="slide bg-white h-full w-full max-w-[460px] flex flex-col shadow-2xl">
+   <div className="px-5 pt-4 pb-3 border-b border-[#e1dfdd] flex items-start justify-between">
+    <div><div className="text-[12px] text-[#616161]">{edit?'Edit':'Quick Create'}</div><div className="text-[18px] font-semibold">{TITLE[t]}{edit?` · ${id}`:''}</div><div className="text-[12px] text-[#616161] mt-0.5">Appeal: <span className="text-[#0f6cbd]">{ak}</span></div></div>
+    <button className="cmdbtn" style={{height:32,padding:'0 6px'}} onClick={onClose} aria-label="Close"><Icon n="x"/></button></div>
+   <div className="flex-1 overflow-auto p-5 grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-3 content-start">
+    {FIELDS[t].filter(f=>(!f.edit||edit)&&(!f.show||f.show(d))).map(f=><Field key={f.k} d={f} val={d[f.k]} set={v=>set(f.k,v)} err={err[f.k]} opts={optsFor(f)}/>)}
+    {t==='asg'&&!edit&&<div className="sm:col-span-2 text-[12px] text-[#616161]">Assigned By and Assignment Date default to you and today when left blank (flow F4).</div>}
+   </div>
+   <div className="px-5 py-3 border-t border-[#e1dfdd] flex gap-2 bg-[#fafafa]"><button className="btnp" onClick={go}>Save and Close</button><button className="btns" onClick={onClose}>Cancel</button></div>
+  </div></div>;
+}
+
+/* ============ Sub-grid ============ */
+function SubGrid({title,cols,rows,onNew,onRow,disabled,hint}){
+ const[q,setQ]=useState('');
+ const shown=q?rows.filter(r=>JSON.stringify(r).toLowerCase().includes(q.toLowerCase())):rows;
+ return <div className="card mb-4 overflow-hidden">
+  <div className="flex items-center justify-between px-3 border-b border-[#e1dfdd] bg-white flex-wrap">
+   <div className="font-semibold py-2">{title} <span className="text-[#616161] font-normal text-[12px]">({rows.length})</span></div>
+   <div className="flex items-center">
+    {onNew&&<button className="cmdbtn" style={{height:36}} disabled={disabled} onClick={onNew}><Icon n="plus"/>New {title.replace(/s$/,'')}</button>}
+    <div className="relative"><input className="inp" style={{height:28,width:150,paddingLeft:26}} placeholder="Search this view" value={q} onChange={e=>setQ(e.target.value)}/><span className="absolute left-2 top-1.5 text-[#616161]"><Icon n="search" s={13}/></span></div></div></div>
+  <div className="overflow-x-auto"><table className="tbl"><thead><tr>{cols.map(c=><th key={c.h}>{c.h}</th>)}</tr></thead>
+   <tbody>{shown.map(r=><tr key={r.id} className={onRow?'row':''} onClick={()=>onRow&&onRow(r)}>{cols.map(c=><td key={c.h}>{c.r(r)}</td>)}</tr>)}
+   {!shown.length&&<tr><td colSpan={cols.length} className="text-center text-[#616161] py-5">{hint||'No data available.'}</td></tr>}</tbody></table></div></div>;
+}
+
+/* ============ Model-driven grid ============ */
+function EntityGrid({title,views,view,setView,cols,rows,onRow,onNew,newTip,onRefresh}){
+ const[q,setQ]=useState('');
+ const shown=q?rows.filter(r=>JSON.stringify(r).toLowerCase().includes(q.toLowerCase())):rows;
+ return <div className="flex flex-col h-full min-h-0">
+  <div className="bg-white border-b border-[#e1dfdd] flex items-center overflow-x-auto flex-none">
+   <button className="cmdbtn" disabled={!onNew} onClick={onNew} title={newTip}><Icon n="plus"/>New</button>
+   <button className="cmdbtn" onClick={onRefresh}><Icon n="refresh"/>Refresh</button>
+   <button className="cmdbtn" disabled><Icon n="x"/>Delete</button></div>
+  <div className="px-5 pt-3 pb-2 flex items-center justify-between flex-wrap gap-2 flex-none">
+   <div className="flex items-center gap-2"><h1 className="text-[20px] font-semibold m-0">{title}</h1>
+    <select className="inp" style={{width:'auto',fontWeight:600,border:0,background:'transparent'}} value={view} onChange={e=>setView(e.target.value)}>{views.map(v=><option key={v[0]} value={v[0]}>{v[1]}</option>)}</select></div>
+   <div className="relative"><input className="inp" style={{width:220,paddingLeft:28}} placeholder="Filter by keyword" value={q} onChange={e=>setQ(e.target.value)}/><span className="absolute left-2 top-2 text-[#616161]"><Icon n="search" s={14}/></span></div></div>
+  <div className="flex-1 min-h-0 overflow-auto px-5 pb-3"><div className="card overflow-x-auto"><table className="tbl"><thead><tr><th style={{width:30}}><input type="checkbox" disabled/></th>{cols.map(c=><th key={c.h}>{c.h} <span className="text-[#a19f9d]">↕</span></th>)}</tr></thead>
+   <tbody>{shown.map(r=><tr key={r.id||r.key||r.name} className="row" onClick={()=>onRow&&onRow(r)}><td onClick={e=>e.stopPropagation()}><input type="checkbox"/></td>{cols.map(c=><td key={c.h}>{c.r(r)}</td>)}</tr>)}
+    {!shown.length&&<tr><td colSpan={cols.length+1} className="text-center text-[#616161] py-8">No data available.</td></tr>}</tbody></table></div></div>
+  <div className="bg-white border-t border-[#e1dfdd] px-5 py-1.5 text-[12px] text-[#616161] flex-none">1 - {shown.length} of {shown.length} · Page 1</div></div>;
+}
+
+/* ============ Workbench custom page ============ */
+function Workbench({db,actor,go}){
+ const[screen,setScreen]=useState('W');const[preset,setPreset]=useState('OPEN');
+ const F0={q:'',status:'',sub:'',cx:'',counsel:'',vwap:false,pub:false,fr:false};
+ const[f,setF]=useState(F0);const H0={q:'',type:'',counsel:'',status:'Listed',from:TODAY,to:''};const[h,setH]=useState(H0);
+ const appeals=db.appeals;
+ const upcoming=db.hrgs.filter(x=>x.status==='Listed'&&x.dt.slice(0,10)>=TODAY).sort((a,b)=>a.dt.localeCompare(b.dt));
+ const open=appeals.filter(a=>a.status!=='Closed');
+ const awaiting=a=>a.status==='Triage'||(a.status==='Intake'&&a.pre&&!acOf(db,a.key));
+ const cnt=s=>open.filter(a=>a.status===s).length;
+ const reset=()=>setF(F0);
+ const pick=p=>{reset();setPreset(p)};
+ const dispOf=k=>db.dsps.find(d=>d.ak===k);
+ let rows=appeals.filter(a=>(preset==='OPEN'?a.status!=='Closed':preset==='AWAIT'?awaiting(a):preset==='COUNSEL'?!!acOf(db,a.key):preset==='CLOSED'?a.status==='Closed':true)
+  &&(!f.status||a.status===f.status)&&(!f.sub||a.subs.includes(f.sub))&&(!f.cx||a.cx===f.cx)&&(!f.counsel||acOf(db,a.key)===f.counsel)&&(!f.vwap||a.vwap)&&(!f.pub||a.pub)&&(!f.fr||a.fr)
+  &&(!f.q.trim()||[a.key,a.c,a.min,...db.files.filter(x=>x.ak===a.key).flatMap(x=>[x.name,x.tc])].some(s=>(s||'').toLowerCase().includes(f.q.trim().toLowerCase()))));
+ rows=[...rows].sort((a,b)=>preset==='COUNSEL'?acOf(db,a.key).localeCompare(acOf(db,b.key))||a.key.localeCompare(b.key):preset==='CLOSED'?(dispOf(a.key)?.disp||'').localeCompare(dispOf(b.key)?.disp||'')||a.key.localeCompare(b.key):SORD[a.status]-SORD[b.status]||a.key.localeCompare(b.key));
+ const counsels=[...new Set(appeals.map(a=>acOf(db,a.key)).filter(Boolean))].sort();
+ const hrows=db.hrgs.filter(x=>{const a=appeals.find(y=>y.key===x.ak);return(!h.from||x.dt.slice(0,10)>=h.from)&&(!h.to||x.dt.slice(0,10)<=h.to)&&(!h.type||x.type===h.type)&&(!h.status||x.status===h.status)&&(!h.counsel||acOf(db,x.ak)===h.counsel)&&(!h.q.trim()||[a.key,a.c,a.min].some(s=>(s||'').toLowerCase().includes(h.q.trim().toLowerCase())))}).sort((a,b)=>a.dt.localeCompare(b.dt));
+ const P=[['OPEN','Open appeals by status'],['AWAIT','Awaiting assignment'],['COUNSEL','Appeals by counsel'],['CLOSED','Closed appeals by disposition'],['ALL','All appeals']];
+ const role=actor.role===SUP?'Can confirm Disposed → Closed and correct Closed appeals with a reason.':'Cannot confirm closure and cannot edit Closed appeals.';
+ const sel='inp';
+ const tot=open.length||1;
+ const tile=(ttl,big,small,onClick,extra)=><button className="kpi" onClick={onClick}><div className="text-[12px] text-[#566275] font-semibold">{ttl}</div><div className="text-[28px] font-semibold leading-tight text-[#18212d]">{big}</div>{extra}<div className="text-[12px] text-[#566275] mt-1">{small}</div></button>;
+ return <div className="h-full overflow-auto" style={{background:'#F3F5F7',color:'#18212D'}}><div className="p-4 max-w-[1400px] mx-auto">
+  <div className="flex items-start justify-between flex-wrap gap-2 mb-1">
+   <div><h1 className="text-[20px] font-semibold m-0">Solicitor Appeals Case Management</h1><div className="text-[12px] text-[#566275]">Bucket 1 prototype · synthetic data only</div></div>
+   <div className="flex items-center gap-2 flex-wrap">
+    <div className="flex border border-[#D5DBE3] rounded-md overflow-hidden bg-white"><button className={'preset'+(screen==='W'?' on':'')} onClick={()=>setScreen('W')}>Appeals Workbench</button><button className={'preset'+(screen==='H'?' on':'')} onClick={()=>setScreen('H')}>Hearing List</button></div>
+    <button className="btnp" style={{background:'#0B5C75'}} onClick={()=>go.newAppeal()}>New appeal</button>
+    <span className="pill" style={{background:'#fff',border:'1px solid #D5DBE3',color:'#18212D'}}><Icon n="user" s={13}/>Acting as: {actor.name}</span></div></div>
+  <div className="text-[12px] text-[#566275] mb-3">{actor.name} · {role} Everything else is open to all roles.</div>
+  {screen==='W'?<>
+   <div className="flex flex-wrap gap-3 mb-3">
+    {tile('Open by status',open.length,'Active appeals, not Closed',()=>{reset();setPreset('OPEN')},<div>
+      <div className="flex h-2 rounded overflow-hidden my-1.5 bg-[#EAEEF2]">{['Intake','Triage','Assigned','Disposed'].map(s=>cnt(s)>0&&<div key={s} style={{flex:cnt(s)/tot,background:WS[s][0]}}/>)}</div>
+      <div className="flex flex-wrap gap-1">{['Intake','Triage','Assigned','Disposed'].map(s=><span key={s} role="button" tabIndex={0} className="pill" style={{color:WS[s][0],background:WS[s][1],cursor:'pointer'}} onClick={e=>{e.stopPropagation();reset();setPreset('OPEN');setF({...F0,status:s})}}>{s} {cnt(s)}</span>)}</div></div>)}
+    {tile('Awaiting assignment',appeals.filter(awaiting).length,'Triage, plus pre-assigned Intake with no counsel yet',()=>pick('AWAIT'))}
+    {tile('Upcoming hearings',upcoming.length,upcoming.length?`Next: ${shortD(upcoming[0].dt)} · ${upcoming[0].ak}`:'None listed',()=>{setH(H0);setScreen('H')})}
+    {tile('Closed',appeals.filter(a=>a.status==='Closed').length,`${appeals.filter(a=>a.isCorr).length} corrected post-closure`,()=>pick('CLOSED'))}</div>
+   <div className="flex overflow-x-auto border-b border-[#D5DBE3] mb-3 bg-white rounded-t-md">{P.map(p=><button key={p[0]} className={'preset'+(preset===p[0]?' on':'')} onClick={()=>pick(p[0])}>{p[1]}</button>)}<button className="preset" onClick={()=>{setH(H0);setScreen('H')}}>Upcoming hearings →</button></div>
+   <div className="flex flex-wrap gap-2 items-center mb-2">
+    <input className={sel} style={{width:230}} placeholder="C#, Ministry No., Appeal Key or party" value={f.q} onChange={e=>setF({...f,q:e.target.value})}/>
+    <select className={sel} style={{width:130}} value={f.status} onChange={e=>setF({...f,status:e.target.value})}><option value="">Status: all</option>{Object.keys(SORD).map(s=><option key={s}>{s}</option>)}</select>
+    <select className={sel} style={{width:170}} value={f.sub} onChange={e=>setF({...f,sub:e.target.value})}><option value="">Sub-type: all</option>{OPT.subs.map(s=><option key={s}>{s}</option>)}</select>
+    <select className={sel} style={{width:140}} value={f.cx} onChange={e=>setF({...f,cx:e.target.value})}><option value="">Complexity: all</option>{OPT.cx.map(s=><option key={s}>{s}</option>)}</select>
+    {preset==='COUNSEL'&&<select className={sel} style={{width:200}} value={f.counsel} onChange={e=>setF({...f,counsel:e.target.value})}><option value="">Counsel: all</option>{counsels.map(s=><option key={s}>{s}</option>)}</select>}
+    {[['vwap','VWAP','#7A2E8A','#F1E2F4'],['pub','Pub Ban','#97460A','#FBE5D1'],['fr','French','#1B5AA6','#DBE8F8']].map(([k,l,c,b])=><button key={k} aria-pressed={f[k]} onClick={()=>setF({...f,[k]:!f[k]})} className="pill" style={{height:30,padding:'0 12px',cursor:'pointer',color:f[k]?c:'#566275',background:f[k]?b:'#fff',border:`1px solid ${f[k]?c:'#D5DBE3'}`}}>{l}</button>)}
+    <button className="link" onClick={reset}>Reset filters</button></div>
+   <div className="text-[13px] text-[#566275] mb-2">{rows.length} {rows.length===1?'appeal':'appeals'}{preset==='COUNSEL'?' with assigned counsel. A list only, not a workload view.':''}</div>
+   <div className="bg-white border border-[#D5DBE3] rounded-lg overflow-x-auto"><table className="tbl" style={{minWidth:900}}><thead><tr><th>Appeal</th><th>Sub-types</th><th>Status</th><th>Flags</th><th>Complexity</th><th>Counsel</th><th>{preset==='CLOSED'?'Disposition':'Next hearing'}</th></tr></thead><tbody>
+    {rows.map(a=>{const nh=upcoming.find(x=>x.ak===a.key);const dsp=dispOf(a.key);return <tr key={a.key} className="row" onClick={()=>go.openAppeal(a.key)}>
+     <td><div className="font-semibold" style={{fontFamily:'ui-monospace,Consolas,monospace'}}>{a.key}</div><div className="text-[12px] text-[#566275]">{a.c||'C# not issued'}{a.min?` · ${a.min}`:''}</div></td>
+     <td>{a.subs.join(', ')||'—'}</td><td><StatusPill s={a.status}/></td><td><FlagPills a={a}/></td><td><CxBadge v={a.cx}/></td><td>{acOf(db,a.key)||'Unassigned'}</td>
+     <td>{preset==='CLOSED'?<><div>{dsp?.disp||'—'}</div><div className="text-[12px] text-[#566275]">{dsp?.closedDate?`Closed ${fmtD(dsp.closedDate)}`:''}</div></>:nh?<><div>{shortD(nh.dt)} · {fmtT(nh.dt)}</div><div className="text-[12px] text-[#566275]">{nh.type}</div></>:'—'}</td></tr>})}
+    {!rows.length&&<tr><td colSpan="7" className="text-center py-6 text-[#566275]">No appeals match these filters. {f.q&&<button className="link" onClick={()=>go.newAppeal()}>Create new appeal</button>}</td></tr>}</tbody></table></div></>
+  :<>
+   <div className="text-[12px] text-[#566275] mb-2">Recorded hearings only. No scheduling, calendar sync or alerts.</div>
+   <div className="flex flex-wrap gap-2 items-center mb-2">
+    <input className={sel} style={{width:210}} placeholder="Appeal Key, C# or Ministry No." value={h.q} onChange={e=>setH({...h,q:e.target.value})}/>
+    <select className={sel} style={{width:140}} value={h.type} onChange={e=>setH({...h,type:e.target.value})}><option value="">Type: all</option>{OPT.htype.map(s=><option key={s}>{s}</option>)}</select>
+    <select className={sel} style={{width:200}} value={h.counsel} onChange={e=>setH({...h,counsel:e.target.value})}><option value="">Counsel: all</option>{counsels.map(s=><option key={s}>{s}</option>)}</select>
+    <select className={sel} style={{width:130}} value={h.status} onChange={e=>setH({...h,status:e.target.value})}><option value="">Status: all</option>{OPT.hstat.map(s=><option key={s}>{s}</option>)}</select>
+    <label className="text-[12px]">From <input type="date" className="inp" style={{width:150}} value={h.from} onChange={e=>setH({...h,from:e.target.value})}/></label>
+    <label className="text-[12px]">To <input type="date" className="inp" style={{width:150}} value={h.to} onChange={e=>setH({...h,to:e.target.value})}/></label>
+    <button className="btns" onClick={()=>setH({q:'',type:'',counsel:'',status:'',from:'',to:''})}>Show all</button><button className="btns" onClick={()=>setH(H0)}>Upcoming from today</button></div>
+   <div className="text-[13px] text-[#566275] mb-2">{hrows.length} {hrows.length===1?'hearing':'hearings'}</div>
+   <div className="bg-white border border-[#D5DBE3] rounded-lg overflow-x-auto"><table className="tbl" style={{minWidth:900}}><thead><tr><th>Date and time</th><th>Appeal</th><th>Flags</th><th>Type</th><th>Location · Panel</th><th>Status</th><th>Counsel</th></tr></thead><tbody>
+    {hrows.map(x=>{const a=appeals.find(y=>y.key===x.ak);const m=db.mots.find(y=>y.id===x.motion);return <tr key={x.id} className="row" onClick={()=>go.openAppeal(x.ak,{tab:'motions'})}>
+     <td><div>{fmtD(x.dt)}</div><div className="text-[12px] text-[#566275]">{fmtT(x.dt)}</div></td>
+     <td><div className="font-semibold" style={{fontFamily:'ui-monospace,Consolas,monospace'}}>{a.key}</div><div className="text-[12px] text-[#566275]">{a.c||'C# not issued'}</div></td><td><FlagPills a={a}/></td>
+     <td><div>{x.type}</div><div className="text-[12px] text-[#566275]">{m?`${m.type} motion`:''}</div></td><td><div>{x.loc}</div><div className="text-[12px] text-[#566275]">{x.panel}</div></td>
+     <td><span className="pill" style={{background:x.status==='Listed'?'#DCEDF3':'#EAEEF2',color:x.status==='Listed'?'#0B5C75':'#566275'}}>{x.status}</span>{x.from&&<div className="text-[12px] text-[#566275]">From {fmtD(db.hrgs.find(y=>y.id===x.from)?.dt)}</div>}</td><td>{acOf(db,x.ak)||'Unassigned'}</td></tr>})}
+    {!hrows.length&&<tr><td colSpan="7" className="text-center py-6 text-[#566275]">No hearings match these filters.</td></tr>}</tbody></table></div></>}
+ </div></div>;
+}
+
+/* ============ Appeal record (tabbed form) ============ */
+const TABS=[['header','Appeal Header'],['charges','Charges & Associated Files'],['assign','Assignment'],['motions','Motions, Filings & Hearings'],['disp','Disposition & Closing'],['trial','Trial Reference']];
+const EDIT=['c','min','subs','vwap','pub','fr','cx','pre','preReason','grounds','trial','s684','amDate','amIssues','corrReason'];
+function AppealRecord({rec,db,actor,A}){
+ const a=rec.isNew?null:db.appeals.find(x=>x.key===rec.key);
+ const init=()=>{const o={};EDIT.forEach(k=>{const v=a?a[k]:(k==='subs'||k==='amIssues')?[]:['vwap','pub','fr','pre'].includes(k)?false:'';o[k]=Array.isArray(v)?[...v]:v});return o};
+ const[d,setD]=useState(init);const[err,setErr]=useState({});const[trialOpen,setTrialOpen]=useState(false);
+ const form=rec.form||'profile';const tab=rec.tab||'header';
+ const status=a?a.status:'Intake';const locked=status==='Closed'&&form==='profile';
+ const dirty=rec.isNew||EDIT.some(k=>JSON.stringify(d[k])!==JSON.stringify(a[k]));
+ const set=(k,v)=>setD(p=>({...p,[k]:v}));
+ const save=close=>{const r=A.saveAppeal(rec,d,form);if(r.errors){setErr(r.errors);A.toast('Save blocked: '+Object.values(r.errors)[0],'err');return}setErr({});if(close)A.closeRec();else if(r.key&&rec.isNew)A.setRec({...rec,key:r.key,isNew:false})};
+ const refresh=()=>{setD(init());setErr({});A.toast('Refreshed','ok')};
+ const mk=a?a.key:null;
+ const ch=a?db.charges.filter(x=>x.ak===mk).sort((x,y)=>(y.under-x.under)||x.order-y.order):[];
+ const ac=a?acOf(db,mk):'';
+ const msgBar=a&&a.gate?<div className="flex gap-2 items-start p-3 rounded border border-[#f2c661] bg-[#fff4ce] text-[13px] mb-4"><Icon n="info" c="mt-0.5 flex-none text-[#8a6a00]"/><div><div className="font-semibold">Stage Gate Messages</div><div>{a.gate}</div></div></div>:<div className="flex gap-2 items-center p-3 rounded border border-[#e1dfdd] bg-[#fafafa] text-[13px] text-[#616161] mb-4"><Icon n="check" c="text-[#107c10]"/>Stage Gate Messages: none. No outstanding stage-gate items.</div>;
+ const FD=(k,l,t,x={})=>({k,l,t,...x});
+ const fld=(def,optsArr)=>{const ro=locked&&!['corrReason'].includes(def.k)||(def.k==='corrReason'&&form==='profile'&&status==='Closed');return <Field key={def.k} d={def} val={d[def.k]} set={v=>set(def.k,v)} err={err[def.k]} ro={ro} opts={optsArr}/>};
+ const noSave=rec.isNew?'Save the appeal first to add child records.':null;
+ const sub=(t,ak)=>()=>A.openPane({t,ak});
+ return <div className="flex flex-col h-full min-h-0">
+  <div className="bg-white border-b border-[#e1dfdd] flex items-center flex-wrap flex-none">
+   <button className="cmdbtn" onClick={A.closeRec}><Icon n="back"/>Back</button>
+   <button className="cmdbtn" onClick={A.newAppeal}><Icon n="plus"/>New</button>
+   <button className="cmdbtn" onClick={()=>save(false)}><Icon n="save"/>Save</button>
+   <button className="cmdbtn" onClick={()=>save(true)}><Icon n="save"/>Save &amp; Close</button>
+   <button className="cmdbtn" onClick={refresh}><Icon n="refresh"/>Refresh</button>
+   <div className="flex items-center gap-2 pl-2 ml-auto pr-3"><span className="text-[12px] text-[#616161]">Form</span>
+    <select className="inp" style={{width:'auto',height:30}} value={form} onChange={e=>A.setRec({...rec,form:e.target.value})}><option value="profile">Appeal Case Profile</option><option value="correction">Appeal Correction (Supervising Counsel)</option></select></div></div>
+  <div className="bg-white border-b border-[#e1dfdd] px-5 py-2.5 flex-none shadow-sm" style={{position:'sticky',top:0,zIndex:10}}>
+   <div className="flex items-center gap-2 mb-2"><div className="w-8 h-8 rounded bg-[#0f6cbd] text-white flex items-center justify-center"><Icon n="folder"/></div>
+    <div><div className="text-[18px] font-semibold leading-tight">{a?a.key:'New Appeal'}{dirty&&<span className="text-[12px] font-normal text-[#616161]"> — Unsaved</span>}</div><div className="text-[12px] text-[#616161]">Appeal · {form==='profile'?'Appeal Case Profile':'Appeal Correction (Supervising Counsel)'}{status==='Closed'&&form==='profile'&&' · locked (Closed)'}</div></div></div>
+   <div className="grid grid-cols-2 md:grid-cols-4 gap-x-4 gap-y-1 text-[13px]">
+    <div><div className="text-[11px] text-[#616161]">Appeal Key</div><div className="font-semibold">{a?a.key:'(auto-generated on save)'}</div></div>
+    <div><div className="text-[11px] text-[#616161]">Appeal Status <Icon n="lock" s={10} c="inline"/></div><div className="font-semibold"><StatusDot s={status}/></div></div>
+    <div><div className="text-[11px] text-[#616161]">Flag Summary <Icon n="lock" s={10} c="inline"/></div><div className="font-semibold text-[12px]">{a?flagText({...a,vwap:a.vwap,pub:a.pub,fr:a.fr}):'—'}</div></div>
+    <div><div className="text-[11px] text-[#616161]">Active Counsel <Icon n="lock" s={10} c="inline"/></div><div className="font-semibold">{ac||'—'}</div></div></div></div>
+  <div className="bg-white border-b border-[#e1dfdd] px-3 flex overflow-x-auto flex-none">{TABS.map(([k,l])=><button key={k} className={'tabbtn'+(tab===k?' on':'')} onClick={()=>A.setRec({...rec,tab:k})}>{l}</button>)}</div>
+  <div className="flex-1 min-h-0 overflow-auto p-5">
+   {form==='correction'&&<div className="mb-4 p-3 rounded border border-[#f2c661] bg-[#fff4ce] text-[13px]">⚠ Corrections only — Supervising Counsel (FR-29). A reason is required to save a correction on a Closed appeal; status stays Closed and the Corrected Post-Closure flag is set.</div>}
+   {tab==='header'&&<div className="max-w-[1000px]">{msgBar}
+    <div className="sec">Identification</div>
+    <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 mb-5">{fld(FD('c','Court of Appeal C#','text'))}{fld(FD('min','Ministry Number','text'))}{fld(FD('subs','Appeal Sub-Types','multi',{o:OPT.subs,full:1}))}</div>
+    <div className="sec">Flags &amp; Triage</div>
+    <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 mb-5">{fld(FD('vwap','Is VWAP','bool'))}{fld(FD('pub','Is Publication Ban','bool'))}{fld(FD('fr','Is French Language','bool'))}{fld(FD('cx','Complexity','choice'),OPT.cx)}{fld(FD('pre','Is Pre-Assigned','bool'))}{d.pre&&fld(FD('preReason','Pre-Assignment Reason','choice',{req:1}),OPT.pre)}</div>
+    <div className="sec">Grounds for Appeal</div>
+    <div className="mb-5">{fld(FD('grounds','Grounds for Appeal','area',{rows:5,full:1}))}</div>
+    {(status==='Closed'||(a&&a.isCorr))&&<><div className="sec">{form==='correction'?'⚠ Corrections only — Supervising Counsel (FR-29)':'Post-Closure Correction'}</div>
+     <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 mb-5">
+      <Field d={{l:'Is Post-Closure Corrected',t:'bool'}} val={a.isCorr} set={()=>{}} ro/>
+      <Field d={{l:'Post-Closure Corrected On',t:'text'}} val={a.corrOn} set={()=>{}} ro/>
+      <Field d={{l:'Post-Closure Corrected By',t:'text'}} val={a.corrBy} set={()=>{}} ro/>
+      {fld(FD('corrReason','Post-Closure Correction Reason','area',{req:form==='correction',full:1}))}</div></>}
+   </div>}
+   {tab==='charges'&&<div className="max-w-[1100px]">
+    <SubGrid title="Charges" disabled={!a} hint={noSave} onNew={sub('charge',mk)} rows={ch} cols={[{h:'Is Under Appeal',r:r=>r.under?<span className="pill" style={{background:'#DCEDF3',color:'#0B5C75'}}>Under appeal</span>:<span className="text-[#616161]">Not under appeal</span>},{h:'Charge Description',r:r=>r.desc},{h:'Display Order',r:r=>r.order}]}/>
+    <SubGrid title="Associated Files" disabled={!a} hint={noSave} onNew={sub('file',mk)} rows={a?db.files.filter(x=>x.ak===mk):[]} cols={[{h:'Trial C#',r:r=>r.tc},{h:'Party Role',r:r=>r.role},{h:'Party Name',r:r=>r.name}]}/></div>}
+   {tab==='assign'&&<div className="max-w-[1100px]">
+    <SubGrid title="Assignments" disabled={!a} hint={noSave} onNew={sub('asg',mk)} onRow={r=>A.openPane({t:'asg',ak:mk,id:r.id})} rows={a?[...db.asgs.filter(x=>x.ak===mk)].sort((x,y)=>(!x.end===!y.end?y.date.localeCompare(x.date):x.end?1:-1)):[]}
+     cols={[{h:'Assignment',r:r=><span className="link">{r.id}</span>},{h:'Counsel Type',r:r=>r.type},{h:'Counsel',r:r=>r.type==='Internal'?r.internal:`${r.extName}${r.extFirm?` (${r.extFirm})`:''}`},{h:'Assigned By',r:r=>r.by},{h:'Assignment Date',r:r=>fmtD(r.date)},{h:'End Date',r:r=>fmtD(r.end)},{h:'Is Active',r:r=>r.end?'No':<b className="text-[#107c10]">Yes</b>}]}/>
+    <div className="card p-4"><div className="sec">Court-appointed counsel</div>
+     <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3">{fld(FD('s684','Section 684 Notes','area',{full:1,rows:3}))}{fld(FD('amDate','Amicus Appointment Date','date'))}{fld(FD('amIssues','Amicus Issues','multi',{o:OPT.amI}))}</div></div></div>}
+   {tab==='motions'&&<div className="max-w-[1200px]">
+    <SubGrid title="Motions" disabled={!a} hint={noSave} onNew={sub('mot',mk)} onRow={r=>A.openPane({t:'mot',ak:mk,id:r.id})} rows={a?[...db.mots.filter(x=>x.ak===mk)].sort((x,y)=>y.brought.localeCompare(x.brought)):[]}
+     cols={[{h:'Motion',r:r=><span className="link">{r.id}</span>},{h:'Motion Type',r:r=>r.type},{h:'Moving Party',r:r=>r.party},{h:'Date Brought',r:r=>fmtD(r.brought)},{h:'Motion Status',r:r=>r.status},{h:'Decision Date',r:r=>fmtD(r.decision)},{h:'Advisory Warning',r:r=>r.warning?<span className="text-[#8a6a00]" title={r.warning}>⚠ {r.warning.slice(0,38)}…</span>:''}]}/>
+    <SubGrid title="Bail Pending Appeal Summary" hint="No Bail Pending Appeal motions." rows={a?db.mots.filter(x=>x.ak===mk&&x.type==='Bail Pending Appeal').sort((x,y)=>y.brought.localeCompare(x.brought)):[]}
+     cols={[{h:'Motion Status',r:r=>r.status},{h:'Decision Date',r:r=>fmtD(r.decision)},{h:'Date Brought',r:r=>fmtD(r.brought)},{h:'Bail Release Terms Summary',r:r=>r.bail||'—'}]}/>
+    <div className="text-[11px] text-[#616161] -mt-3 mb-4">Bail summary (latest first) — derived view of Bail Pending Appeal motions; not stored (FR-22 AC2).</div>
+    <SubGrid title="Filings" disabled={!a} hint={noSave} onNew={sub('fil',mk)} rows={a?[...db.fils.filter(x=>x.ak===mk)].sort((x,y)=>y.date.localeCompare(x.date)):[]} cols={[{h:'Filing Type',r:r=>r.type},{h:'Filed By',r:r=>r.by},{h:'Date Filed',r:r=>fmtD(r.date)}]}/>
+    <SubGrid title="Hearings" disabled={!a} hint={noSave} onNew={sub('hrg',mk)} onRow={r=>A.openPane({t:'hrg',ak:mk,id:r.id})} rows={a?[...db.hrgs.filter(x=>x.ak===mk)].sort((x,y)=>y.dt.localeCompare(x.dt)):[]}
+     cols={[{h:'Hearing',r:r=><span className="link">{r.id}</span>},{h:'Hearing Type',r:r=>r.type},{h:'Hearing Date and Time',r:r=>fmtDT(r.dt)},{h:'Location',r:r=>r.loc},{h:'Motion',r:r=>r.motion||'—'},{h:'Hearing Status',r:r=>r.status},{h:'Adjourned From',r:r=>r.from||'—'}]}/></div>}
+   {tab==='disp'&&<div className="max-w-[1100px]">
+    <div className="card p-4 mb-4"><div className="sec" style={{marginTop:0}}>Trial Disposition <span className="text-[11px] font-normal text-[#616161]">(Quick View · read-only)</span></div>
+     <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3"><Field d={{l:'Trial Disposition',t:'area',full:1}} val={a?.trial} set={()=>{}} ro/><Field d={{l:'Court of Appeal C#',t:'text'}} val={a?.c} set={()=>{}} ro/></div></div>
+    <SubGrid title="Disposition & Closing" disabled={!a} hint={noSave||'No disposition yet. Closing fields appear on the Disposition & Closing form.'} onNew={()=>A.openDsp(mk)} onRow={r=>A.openDsp(mk,r.id)} rows={a?db.dsps.filter(x=>x.ak===mk):[]}
+     cols={[{h:'Disposition',r:r=><span className="link">{r.id}</span>},{h:'Appellate Disposition',r:r=>r.disp},{h:'Decision Date',r:r=>fmtD(r.decision)},{h:'Closed By',r:r=>r.closedBy||'—'},{h:'Closed Date',r:r=>fmtD(r.closedDate)}]}/>
+    <div className="text-[12px] text-[#616161]">Open a row (or + New) to reach the Disposition &amp; Closing form: conditional closing fields and the Supervising Counsel closure confirmation.</div></div>}
+   {tab==='trial'&&<div className="max-w-[1000px]"><div className="card">
+    <button className="w-full flex items-center gap-2 px-4 py-3 bg-transparent border-0 text-left cursor-pointer font-semibold" onClick={()=>setTrialOpen(!trialOpen)}><span style={{display:'inline-block',transform:trialOpen?'rotate(90deg)':'none'}}><Icon n="chevR"/></span>Trial Reference <span className="font-normal text-[12px] text-[#616161]">· {trialOpen?'expanded':'collapsed by default'}</span></button>
+    {trialOpen&&<div className="p-4 border-t border-[#e1dfdd]">{fld(FD('trial','Trial Disposition','area',{rows:3,full:1}))}<div className="text-[12px] text-[#616161] mt-2">Free text (D5); kept for reference next to the appellate outcome (FR-08).</div></div>}</div></div>}
+  </div></div>;
+}
+
+/* ============ Disposition & Closing form ============ */
+function DspRecord({rec,db,actor,A}){
+ const ex=rec.id?db.dsps.find(x=>x.id===rec.id):null;const a=db.appeals.find(x=>x.key===rec.ak);
+ const[d,setD]=useState(ex?{...ex}:{ak:rec.ak,disp:'',decision:'',notes:'',tco:'',varied:'',aband:'',closingNotes:'',closedDate:'',closedBy:''});const[err,setErr]=useState({});
+ const set=(k,v)=>setD(p=>({...p,[k]:v}));
+ const save=close=>{const r=A.saveDsp(rec,d);if(r.errors){setErr(r.errors);A.toast('Save blocked: '+Object.values(r.errors)[0],'err');return}setErr({});if(close)A.backToAppeal(rec.ak,'disp');else if(r.id)A.setRec({...rec,id:r.id})};
+ const dirty=!ex||JSON.stringify(d)!==JSON.stringify(ex);
+ const locked=a.status==='Closed';
+ const F=(k,l,t,x={})=><Field key={k} d={{k,l,t,...x}} val={d[k]} set={v=>set(k,v)} err={err[k]} ro={locked&&k!=='x'} opts={x.opts}/>;
+ const sups=db.users.filter(u=>u.role===SUP&&u.active).map(u=>u.name);
+ return <div className="flex flex-col h-full min-h-0">
+  <div className="bg-white border-b border-[#e1dfdd] flex items-center flex-wrap flex-none">
+   <button className="cmdbtn" onClick={()=>A.backToAppeal(rec.ak,'disp')}><Icon n="back"/>Back</button>
+   <button className="cmdbtn" onClick={()=>save(false)}><Icon n="save"/>Save</button><button className="cmdbtn" onClick={()=>save(true)}><Icon n="save"/>Save &amp; Close</button>
+   <button className="cmdbtn" onClick={()=>{setD(ex?{...ex}:d);setErr({});A.toast('Refreshed','ok')}}><Icon n="refresh"/>Refresh</button></div>
+  <div className="bg-white border-b border-[#e1dfdd] px-5 py-3 flex-none shadow-sm"><div className="text-[18px] font-semibold">{ex?ex.id:'New Disposition & Closing'}{dirty&&<span className="text-[12px] font-normal text-[#616161]"> — Unsaved</span>}</div>
+   <div className="text-[12px] text-[#616161]">Disposition &amp; Closing · Appeal <button className="link" onClick={()=>A.openAppeal(rec.ak)}>{rec.ak}</button> · status <StatusDot s={a.status}/></div></div>
+  <div className="flex-1 min-h-0 overflow-auto p-5"><div className="max-w-[1000px]">
+   {a.gate&&<div className="flex gap-2 items-start p-3 rounded border border-[#f2c661] bg-[#fff4ce] text-[13px] mb-4"><Icon n="info" c="mt-0.5 flex-none text-[#8a6a00]"/><div><div className="font-semibold">Stage Gate Messages (on the Appeal)</div>{a.gate}</div></div>}
+   {locked&&<div className="mb-4 p-3 rounded border border-[#e1dfdd] bg-[#fafafa] text-[13px]">This appeal is Closed. Corrections are made on the Appeal Correction form by Supervising Counsel.</div>}
+   <div className="sec">Trial reference (read-only)</div>
+   <div className="card p-4 mb-5 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3"><Field d={{l:'Trial Disposition',t:'area',full:1}} val={a.trial} set={()=>{}} ro/><Field d={{l:'Court of Appeal C#',t:'text'}} val={a.c} set={()=>{}} ro/></div>
+   <div className="sec">Appellate disposition</div>
+   <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 mb-5">{F('disp','Appellate Disposition','choice',{req:1,opts:OPT.disp})}{F('decision','Decision Date','date',{req:1})}{F('notes','Disposition Notes','area',{full:1})}</div>
+   <div className="sec">Closing details</div>
+   <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 mb-5">
+    {d.disp==='New trial ordered'&&F('tco','Note to Trial Crown Office','area',{full:1})}
+    {d.disp==='Sentence varied'&&F('varied','Varied Sentence Summary','area',{full:1})}
+    {d.disp==='Abandoned'&&F('aband','Abandonment Date','date')}
+    {F('closingNotes','Closing Notes','area',{full:1})}
+    {!['New trial ordered','Sentence varied','Abandoned'].includes(d.disp)&&<div className="text-[12px] text-[#616161] sm:col-span-2">No disposition-specific closing field applies. Closing Notes may record that leave to the SCC was sought (EQ-22); there are no SCC fields.</div>}</div>
+   <div className="sec">Closure confirmation — Supervising Counsel only</div>
+   <div className="text-[12px] text-[#616161] mb-2">Setting Closed By confirms closure. Only a Supervising Counsel identity can do this.</div>
+   <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3">{F('closedBy','Closed By','lookup',{opts:sups})}{F('closedDate','Closed Date','date')}</div>
+  </div></div></div>;
+}
+
+/* ============ Guide bar ============ */
+function GuideBar({steps,path,setPath,onReset,hide}){
+ const cur=path?steps[path]:null;
+ const done=cur?cur.map((s,i)=>cur.slice(i).some(x=>x.done())):[];
+ const idx=done.findIndex(x=>!x);
+ return <div className="bg-[#eef4fb] border-b border-[#c7dcf0] px-4 py-2 text-[13px] flex-none">
+  <div className="flex items-center gap-2 flex-wrap"><b className="text-[#0b4f8a]">Demo Happy Paths</b>
+   {[1,2].map(n=><button key={n} className={path===n?'btnp':'btns'} style={{height:28,padding:'0 12px'}} onClick={()=>setPath(path===n?null:n)}><Icon n="play" s={11} c="inline mr-1"/>{n===1?'Happy Path 1 · Intake → Assigned':'Happy Path 2 · Closure & Correction'}</button>)}
+   <button className="link ml-2" onClick={onReset}>Reset demo data</button><button className="link ml-auto" onClick={hide}>Hide guide</button></div>
+  {cur&&<div className="mt-2"><div className="flex flex-wrap gap-1.5 mb-1.5">{cur.map((s,i)=><span key={i} className="pill" style={{background:done[i]?'#dff6dd':i===idx?'#0f6cbd':'#fff',color:done[i]?'#107c10':i===idx?'#fff':'#616161',border:'1px solid '+(done[i]?'#9fd89f':i===idx?'#0f6cbd':'#d1d1d1')}}>{done[i]?'✓':i+1}. {s.t}</span>)}</div>
+   {idx===-1?<div className="text-[#107c10] font-semibold">✓ Walkthrough complete. {cur[cur.length-1].end}</div>:<div className="flex items-center gap-3 flex-wrap"><span><b>Step {idx+1}:</b> {cur[idx].hint}</span><button className="btnp" style={{height:26,padding:'0 10px'}} onClick={cur[idx].go}>Take me there</button></div>}</div>}
+ </div>;
+}
+
+/* ============ App shell ============ */
+function App(){
+ const[db,setDbS]=useState(seedDb);const dbRef=useRef(db);
+ const commit=useCallback(fn=>{const n=fn(dbRef.current);dbRef.current=n;setDbS(n)},[]);
+ const[userName,setUserName]=useState('Coordinator Mock 01');
+ const actor=db.users.find(u=>u.name===userName);
+ const[nav,setNav]=useState('workbench');const[rec,setRec]=useState(null);const[pane,setPane]=useState(null);
+ const[navOpen,setNavOpen]=useState(()=>window.innerWidth>900);
+ const[views,setViews]=useState({appeals:'open',hearings:'upcoming',motions:'open',dsps:'closed'});
+ const[toasts,setToasts]=useState([]);const[busy,setBusy]=useState(0);
+ const[guide,setGuide]=useState(true);const[path,setPath]=useState(null);
+ const tid=useRef(0);
+ const toast=(text,kind='info')=>{const id=++tid.current;setToasts(t=>[...t,{id,text,kind}]);setTimeout(()=>setToasts(t=>t.filter(x=>x.id!==id)),kind==='err'?9000:6000)};
+ const runFlow=(name,fn)=>{setBusy(b=>b+1);setTimeout(()=>{NOTES=[];commit(fn);setBusy(b=>b-1);if(NOTES.length)toast(`${name}: ${NOTES.join(' ')}`,'warn');else toast(`${name} completed.`,'ok')},900)};
+ const next=(db,p)=>{const n=db.seq[p]+1;return[n-1,{...db,seq:{...db.seq,[p]:n}}]};
+ const idOf=(p,n)=>`${p}-${String(n).padStart(5,'0')}`;
+ const PFX={charge:'CHG',file:'AF',asg:'ASG',mot:'MOT',fil:'FIL',hrg:'HRG'};
+
+ const openAppeal=(key,o={})=>{setPane(null);setRec({t:'appeal',key,tab:o.tab||'header',form:o.form||'profile'})};
+ const newAppeal=()=>{setPane(null);setNav('appeals');setRec({t:'appeal',key:null,isNew:true,tab:'header',form:'profile'})};
+ const closeRec=()=>setRec(null);
+ const openDsp=(ak,id)=>{setRec({t:'dsp',ak,id:id||null})};
+ const backToAppeal=(ak,tab)=>setRec({t:'appeal',key:ak,tab:tab||'header',form:'profile'});
+
+ const saveAppeal=(r,d,form)=>{
+  const a=r.isNew?null:dbRef.current.appeals.find(x=>x.key===r.key);
+  const errors=validateAppeal(dbRef.current,a,d,form);if(Object.keys(errors).length)return{errors};
+  const body={...d,preReason:d.pre?d.preReason:''};
+  if(!a){
+   const[n,nd]=next(dbRef.current,'APL');const key=`APL-2026-${n}`;
+   commit(()=>({...nd,appeals:[...nd.appeals,{subs:[],vwap:false,pub:false,fr:false,cx:'',pre:false,preReason:'',grounds:'',trial:'',s684:'',amDate:'',amIssues:[],gate:'',isCorr:false,corrOn:'',corrBy:'',corrReason:'',c:'',min:'',...body,key,status:'Intake'}]}));
+   toast(`Saved ${key}.`,'ok');runFlow('Flow SAP-F1 Appeal saved',x=>cf1(x,key));return{key};
+  }
+  commit(x=>setA(x,a.key,body));toast('Saved.','ok');
+  const act=actor;
+  runFlow(a.status==='Closed'?'Flow SAP-CF2 Stamp Post-Closure Correction':'Flow SAP-F1 Appeal saved',x=>x.appeals.find(y=>y.key===a.key).status==='Closed'?cf2(x,a.key,act,'Appeal'):cf1(x,a.key));
+  return{};
+ };
+ const saveChild=(t,ak,d,id)=>{
+  const act=actor;let rid=id;
+  if(id)commit(x=>patch(x,LIST[t],id,d));
+  else{const[n,nd]=next(dbRef.current,PFX[t]);rid=t==='charge'||t==='file'?`${PFX[t]}-${String(n).padStart(5,'0')}`:idOf(PFX[t],n);
+   const row={...d,id:rid,ak};if(t==='charge')row.order=+d.order||nd.charges.filter(c=>c.ak===ak).length+1;if(t==='hrg'&&d.dt&&!d.dt.includes('T'))row.dt=d.dt+'T00:00';
+   commit(()=>({...nd,[LIST[t]]:[...nd[LIST[t]],row]}))}
+  setPane(null);toast(`${TITLE[t]} saved.`,'ok');
+  runFlow(`Flow SAP-${FN[t][0]} ${FN[t][1]} saved`,x=>postSave(x,t,rid,!id,act));
+ };
+ const saveDsp=(r,d)=>{
+  const errors=validateDsp(d);if(Object.keys(errors).length)return{errors};
+  const body={...d};if(body.disp!=='New trial ordered')body.tco='';if(body.disp!=='Sentence varied')body.varied='';if(body.disp!=='Abandoned')body.aband='';
+  const act=actor;let id=r.id;
+  if(id)commit(x=>patch(x,'dsps',id,body));
+  else{const[n,nd]=next(dbRef.current,'DSP');id=idOf('DSP',n);commit(()=>({...nd,dsps:[...nd.dsps,{...body,id,ak:r.ak}]}))}
+  toast('Saved.','ok');runFlow('Flow SAP-F8 Disposition saved',x=>f8(x,id,act));return{id};
+ };
+ const resetDemo=()=>{const s=seedDb();dbRef.current=s;setDbS(s);setRec(null);setPane(null);setPath(null);setUserName('Coordinator Mock 01');toast('Demo data reset to the 8 seeded appeals.','ok')};
+ const A={openPane:p=>setPane(p),toast,saveAppeal,closeRec,newAppeal,setRec,openDsp,saveDsp,backToAppeal,openAppeal};
+ const go={openAppeal,newAppeal};
+
+ /* guides */
+ const a4=db.appeals.find(x=>x.key==='APL-2026-0004'),a6=db.appeals.find(x=>x.key==='APL-2026-0006'),a7=db.appeals.find(x=>x.key==='APL-2025-0109');
+ const at=(k,tab)=>{openAppeal(k,{tab})};
+ const steps={
+  1:[
+   {t:'Open APL-2026-0004',hint:'Open APL-2026-0004 (Intake, pre-assigned, header incomplete). Note the Stage Gate Messages bar.',done:()=>rec?.t==='appeal'&&rec.key==='APL-2026-0004',go:()=>{setNav('appeals');at('APL-2026-0004','header')}},
+   {t:'Set Complexity = High',hint:'On Appeal Header choose Complexity = High and Save (needed before the first assignment, FR-12).',done:()=>a4.cx==='High',go:()=>{setNav('appeals');at('APL-2026-0004','header')}},
+   {t:'Add Assignment',hint:'Assignment tab → + New Assignment → Internal, Counsel Mock 03. The appeal stays Intake and the message still lists the missing items.',done:()=>db.asgs.some(x=>x.ak==='APL-2026-0004'),go:()=>{at('APL-2026-0004','assign');setPane({t:'asg',ak:'APL-2026-0004'})}},
+   {t:'Add Charge under appeal',hint:'Charges tab → + New Charge → tick “Under appeal”, e.g. “Mock Offence 2”.',done:()=>db.charges.some(x=>x.ak==='APL-2026-0004'&&x.under),go:()=>{at('APL-2026-0004','charges');setPane({t:'charge',ak:'APL-2026-0004'})}},
+   {t:'Add Associated File',hint:'+ New Associated File → Trial C# T-MOCK-7001, Party Role Appellant. Wait about a second for flow CF1: Stage Gate Messages clears and status advances.',done:()=>a4.status==='Assigned',go:()=>{at('APL-2026-0004','charges');setPane({t:'file',ak:'APL-2026-0004'})},end:'APL-2026-0004 is now Assigned with the Stage Gate Messages cleared (EQ-12).'}],
+  2:[
+   {t:'Act as Supervising Counsel',hint:'Switch Acting As to Supervising Counsel Mock 01.',done:()=>userName==='Supervising Counsel Mock 01',go:()=>setUserName('Supervising Counsel Mock 01')},
+   {t:'Open APL-2026-0006 disposition',hint:'Open APL-2026-0006 → Disposition & Closing tab → open DSP-00002.',done:()=>rec?.t==='dsp'&&rec.id==='DSP-00002',go:()=>{setUserName('Supervising Counsel Mock 01');setNav('appeals');setRec({t:'dsp',ak:'APL-2026-0006',id:'DSP-00002'})}},
+   {t:'Confirm closure',hint:'Set Closed By = Supervising Counsel Mock 01 and Save. Flow F8 closes the appeal and defaults Closed Date. (Try it as Coordinator first to see closure refused.)',done:()=>a6.status==='Closed',go:()=>{setUserName('Supervising Counsel Mock 01');setNav('appeals');setRec({t:'dsp',ak:'APL-2026-0006',id:'DSP-00002'})}},
+   {t:'Open APL-2025-0109 correction form',hint:'Open APL-2025-0109 (Closed, fields locked on the Profile form) and switch the form selector to Appeal Correction (Supervising Counsel).',done:()=>rec?.t==='appeal'&&rec.key==='APL-2025-0109'&&rec.form==='correction',go:()=>{setUserName('Supervising Counsel Mock 01');setNav('appeals');openAppeal('APL-2025-0109',{form:'correction'})}},
+   {t:'Save a correction with a reason',hint:'Change Ministry Number. First click Save with the reason blank (blocked, FR-29 AC5), then enter a reason and Save. The Corrected Post-Closure flag appears.',done:()=>a7.isCorr,go:()=>{setUserName('Supervising Counsel Mock 01');setNav('appeals');openAppeal('APL-2025-0109',{form:'correction'})},end:'APL-2026-0006 is Closed, and APL-2025-0109 stays Closed with the Corrected Post-Closure flag.'}]
+ };
+
+ /* grid definitions */
+ const apRows={open:db.appeals.filter(a=>a.status!=='Closed'),await:db.appeals.filter(a=>a.status==='Triage'||(a.status==='Intake'&&a.pre&&!acOf(db,a.key))),counsel:db.appeals.filter(a=>acOf(db,a.key)),closed:db.appeals.filter(a=>a.status==='Closed'),all:db.appeals,corr:db.appeals.filter(a=>a.isCorr)};
+ const apSorted=(views.appeals==='counsel'?[...apRows.counsel].sort((a,b)=>acOf(db,a.key).localeCompare(acOf(db,b.key))):[...apRows[views.appeals]].sort((a,b)=>SORD[a.status]-SORD[b.status]||a.key.localeCompare(b.key))).map(a=>({...a,id:a.key}));
+ const apCols=[{h:'Appeal Key',r:a=><span className="link">{a.key}</span>},{h:'Appeal Status',r:a=><StatusDot s={a.status}/>},{h:'Flag Summary',r:a=><span className="text-[12px]">{flagText(a)}</span>},{h:'Appeal Sub-Types',r:a=>a.subs.join('; ')},{h:'Court of Appeal C#',r:a=>a.c||'---'},{h:'Ministry Number',r:a=>a.min||'---'},{h:'Active Counsel',r:a=>acOf(db,a.key)||'---'},{h:'Complexity',r:a=>a.cx||'---'}];
+ const hrgRows=({upcoming:db.hrgs.filter(h=>h.status==='Listed'&&h.dt.slice(0,10)>=TODAY),listed:db.hrgs.filter(h=>h.status==='Listed'),all:db.hrgs})[views.hearings].sort((a,b)=>a.dt.localeCompare(b.dt));
+ const motRows=views.motions==='open'?db.mots.filter(m=>m.status==='Brought'||m.status==='Heard'):db.mots;
+ const dspRows=views.dsps==='closed'?db.dsps.filter(d=>db.appeals.find(a=>a.key===d.ak).status==='Closed'):db.dsps;
+ const refresh=()=>toast('Refreshed.','ok');
+ const sv=(k)=>v=>setViews({...views,[k]:v});
+ let body;
+ if(rec&&rec.t==='appeal')body=<AppealRecord key={`${rec.key||'new'}`} rec={rec} db={db} actor={actor} A={A}/>;
+ else if(rec&&rec.t==='dsp')body=<DspRecord key={`${rec.ak}${rec.id||'new'}`} rec={rec} db={db} actor={actor} A={A}/>;
+ else if(nav==='workbench')body=<Workbench db={db} actor={actor} go={go}/>;
+ else if(nav==='appeals')body=<EntityGrid title="Appeals" view={views.appeals} setView={sv('appeals')} views={[['open','Open Appeals by Status'],['await','Appeals Awaiting Assignment'],['counsel','Appeals by Counsel'],['closed','Closed Appeals'],['all','All Appeals'],['corr','Corrected Post-Closure']]} cols={apCols} rows={apSorted} onRow={r=>openAppeal(r.key)} onNew={newAppeal} onRefresh={refresh}/>;
+ else if(nav==='hearings')body=<EntityGrid title="Hearings" view={views.hearings} setView={sv('hearings')} views={[['upcoming','Upcoming Hearings'],['listed','Unresolved Hearings (Listed)'],['all','All Hearings']]} onRefresh={refresh} onRow={r=>openAppeal(r.ak,{tab:'motions'})} newTip="Add hearings from the Appeal profile sub-grid (Quick Create)." rows={hrgRows}
+   cols={[{h:'Appeal',r:h=><span className="link">{h.ak}</span>},{h:'Flag Summary',r:h=><span className="text-[12px]">{flagText(db.appeals.find(a=>a.key===h.ak))}</span>},{h:'Hearing Type',r:h=>h.type},{h:'Hearing Date and Time',r:h=>fmtDT(h.dt)},{h:'Location',r:h=>h.loc},{h:'Motion',r:h=>h.motion||'---'},{h:'Active Counsel',r:h=>acOf(db,h.ak)||'---'},{h:'Hearing Status',r:h=>h.status}]}/>;
+ else if(nav==='motions')body=<EntityGrid title="Motions" view={views.motions} setView={sv('motions')} views={[['open','Open Motions'],['all','All Motions']]} onRefresh={refresh} onRow={r=>openAppeal(r.ak,{tab:'motions'})} newTip="Add motions from the Appeal profile sub-grid (Quick Create)." rows={motRows}
+   cols={[{h:'Appeal',r:m=><span className="link">{m.ak}</span>},{h:'Motion',r:m=>m.id},{h:'Motion Type',r:m=>m.type},{h:'Motion Status',r:m=>m.status},{h:'Date Brought',r:m=>fmtD(m.brought)},{h:'Decision Date',r:m=>fmtD(m.decision)}]}/>;
+ else if(nav==='dsps')body=<EntityGrid title="Dispositions & Closings" view={views.dsps} setView={sv('dsps')} views={[['closed','Closed Appeals by Disposition'],['all','All Dispositions']]} onRefresh={refresh} onRow={r=>openDsp(r.ak,r.id)} newTip="Create from the Appeal's Disposition & Closing tab." rows={dspRows}
+   cols={[{h:'Appeal',r:d=><span className="link">{d.ak}</span>},{h:'Appellate Disposition',r:d=>d.disp},{h:'Decision Date',r:d=>fmtD(d.decision)},{h:'Closed Date',r:d=>fmtD(d.closedDate)},{h:'Closed By',r:d=>d.closedBy||'---'}]}/>;
+ else body=<EntityGrid title="Mock Users" view="active" setView={()=>{}} views={[['active','Active Mock Users']]} onRefresh={refresh} rows={db.users.filter(u=>u.active).map(u=>({...u,id:u.name}))} cols={[{h:'Display Name',r:u=>u.name},{h:'Email',r:u=>u.email},{h:'Role',r:u=>u.role}]}/>;
+ const NAV=[['Workbench',[['workbench','Appeals Workbench','grid']]],['Appeals',[['appeals','Appeals','folder'],['hearings','Hearings','cal'],['motions','Motions','chat'],['dsps','Dispositions & Closings','ok']]],['Reference',[['users','Mock Users','user']]]];
+ const role=actor.role===SUP?'Can confirm Disposed → Closed and correct Closed appeals with a reason.':'Cannot confirm closure and cannot edit Closed appeals.';
+ return <div className="h-full flex flex-col">
+  <header className="flex items-center gap-3 px-3 text-white flex-none" style={{background:'var(--hdr)',height:48}}>
+   <button className="bg-transparent border-0 text-white cursor-pointer p-1" onClick={()=>setNavOpen(!navOpen)} aria-label="Toggle navigation"><Icon n="menu" s={18}/></button>
+   <Icon n="waffle" s={18}/><div className="font-semibold text-[15px] whitespace-nowrap">Power Apps</div><div className="w-px h-5 bg-white/30"/><div className="text-[15px] whitespace-nowrap">Solicitor Appeals POC</div>
+   <div className="hidden md:block flex-1 max-w-[420px] mx-auto relative"><input className="w-full rounded h-8 px-8 text-[13px] text-white placeholder-white/70 border-0" style={{background:'rgba(255,255,255,.18)'}} placeholder="Search"/><span className="absolute left-2.5 top-2 text-white/80"><Icon n="search" s={14}/></span></div>
+   <div className="ml-auto flex items-center gap-2">
+    {busy>0&&<span className="text-[12px] flex items-center gap-1 text-white/90"><span className="spin inline-block"><Icon n="refresh" s={13}/></span>Flow running…</span>}
+    {!guide&&<button className="text-[12px] bg-white/15 hover:bg-white/25 border-0 text-white rounded px-2 py-1 cursor-pointer" onClick={()=>setGuide(true)}>Demo guide</button>}
+    <div className="flex items-center gap-1.5 text-[12px]"><span className="hidden sm:inline text-white/80 whitespace-nowrap">Acting As (Linked Mock User)</span>
+     <select aria-label="Acting As" className="rounded h-7 text-[12px] text-[#242424] px-1 border-0" value={userName} onChange={e=>setUserName(e.target.value)}>{['Coordinator Mock 01','Counsel Mock 01','Supervising Counsel Mock 01'].map(n=><option key={n}>{n}</option>)}</select></div>
+    <div className="w-7 h-7 rounded-full bg-[#0f6cbd] flex items-center justify-center text-[11px] font-semibold border border-white/40">{actor.name.split(' ').filter(w=>/^[A-Z]/.test(w)).map(w=>w[0]).join('').slice(0,2)}</div></div></header>
+  <div className="px-4 py-1 text-[12px] flex-none border-b border-[#e1dfdd] bg-[#fffbe6] text-[#5c4b00]"><b>{actor.name}</b> · {role} Everything else is open to all roles. <span className="text-[#8a8886]">Bucket 1 prototype · synthetic data only · fixed demo date {fmtD(TODAY)}</span></div>
+  {guide&&<GuideBar steps={steps} path={path} setPath={setPath} onReset={resetDemo} hide={()=>setGuide(false)}/>}
+  <div className="flex flex-1 min-h-0">
+   <nav className="bg-[#fafafa] border-r border-[#e1dfdd] flex-none overflow-auto" style={{width:navOpen?224:48,transition:'width .15s'}}>
+    {NAV.map(([g,items])=><div key={g} className="pt-2">{navOpen&&<div className="px-4 pb-1 text-[12px] font-semibold text-[#616161]">{g}</div>}{!navOpen&&<div className="h-px bg-[#e1dfdd] mx-2 my-1"/>}
+     {items.map(([k,l,i])=><button key={k} title={l} className={'navitem'+(nav===k?' on':'')} style={navOpen?{}:{padding:'0 0 0 11px'}} onClick={()=>{setNav(k);setRec(null);setPane(null)}}><span className="text-[#0f6cbd] flex-none"><Icon n={i}/></span>{navOpen&&<span className="truncate">{l}</span>}</button>)}</div>)}</nav>
+   <main className="flex-1 min-w-0 min-h-0 bg-[#f5f5f5]">{body}</main></div>
+  {pane&&<QuickCreate key={`${pane.t}${pane.id||'new'}`} pane={pane} db={db} onClose={()=>setPane(null)} onSave={saveChild}/>}
+  <div className="fixed top-14 right-4 z-[60] flex flex-col gap-2" style={{maxWidth:420}}>{toasts.map(t=><div key={t.id} role="status" className="shadow-lg rounded px-3 py-2 text-[13px] flex gap-2 items-start" style={{background:t.kind==='err'?'#fde7e9':t.kind==='warn'?'#fff4ce':t.kind==='ok'?'#dff6dd':'#fff',border:'1px solid '+(t.kind==='err'?'#e9a3a8':t.kind==='warn'?'#f2c661':t.kind==='ok'?'#9fd89f':'#d1d1d1')}}><span className="flex-1">{t.text}</span><button className="bg-transparent border-0 cursor-pointer text-[#616161]" onClick={()=>setToasts(x=>x.filter(y=>y.id!==t.id))}>✕</button></div>)}</div>
+ </div>;
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
